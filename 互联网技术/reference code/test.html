@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>用户注册</title>
+</head>
+<body>
+    <!-- 表单结构 (5分) -->
+    用户名：<input type="text" id="uname"><br>
+    密码：<input type="password" id="pwd"><br>
+    <button onclick="checkForm()">注册</button>  <!-- 事件绑定 (3分) -->
+
+    <script>
+        // 验证逻辑 (7分)
+        function checkForm() {
+            var uname = document.getElementById("uname").value;
+            var pwd = document.getElementById("pwd").value;
+            
+            // 判空逻辑 (3分)
+            if(uname.trim() === "") {
+                alert("用户名不能为空！");
+                return;
+            }
+            // 长度判断 (4分)
+            if(pwd.length < 6) {
+                alert("密码长度不能少于6位！");
+                return;
+            }
+            // 验证通过
+            alert("注册成功！");
+        }
+    </script>
+</body>
+</html>

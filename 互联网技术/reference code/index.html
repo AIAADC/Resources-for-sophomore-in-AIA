@@ -1,0 +1,115 @@
+<!DOCTYPE html> <!-- 声明文档类型为 HTML5，这是现代网页的标准开头，告诉浏览器按最新标准解析页面 -->
+<html lang="zh-CN"> <!-- HTML 文档的根标签，lang="zh-CN" 告诉浏览器和搜索引擎此网页的主要语言是简体中文 -->
+
+<head> <!-- head 头部标签，里面包裹的内容主要是网页的“幕后配置”，不会直接显示在浏览器的正文中 -->
+    <meta charset="UTF-8"> <!-- 定义网页的字符编码为 UTF-8，这是全球通用的编码格式，能完美支持中文，防止出现乱码 -->
+    <title>个人简历与成绩单</title> <!-- 定义网页的标题，这段文字会显示在浏览器的标签页（Tab）上 -->
+    <link rel="stylesheet" href="style.css"> <!-- 引入外部的 CSS 样式表文件，用于给当前的 HTML 骨架添加颜色、排版等美化效果 -->
+</head> <!-- head 头部配置结束 -->
+
+<body> <!-- body 主体标签，网页上所有用户肉眼可见的内容（文字、图片、表格、按钮）都必须写在这里面 -->
+    <div class="container"> <!-- div 是最常用的“区块”容器。这里用 class="container" 给它命名，方便在 CSS 里将整个网页主体居中并限制最大宽度 -->
+        <header class="animated-header"> <!-- header 是语义化标签，代表网页或区块的“头部/页眉”。class 属性用于在 CSS 中绑定题头下滑动画 -->
+            <h1>个人主页与成绩概览</h1> <!-- h1 是最高级标题，通常一个页面只用一次，用来向用户和搜索引擎强调网页的最核心主题 -->
+        </header> <!-- header 页眉区块结束 -->
+
+        <div class="main-content"> <!-- 这是一个用于包裹主要内容的 div 容器，配合 CSS 的 Flexbox 可以灵活实现左右并排或上下折行的布局 -->
+            <div class="section profile-section"> <!-- 左侧（或上方）的区块容器，专门用来放置“个人基本信息” -->
+                <h2>个人基本信息</h2> <!-- h2 是二级标题，用于划分页面中的主要内容模块 -->
+                <div class="info-layout"> <!-- 创建一个内部布局容器，方便让左侧的照片和右侧的文字信息并排显示 -->
+                    <img src="profile.jpg" alt="个人照片" class="profile-pic">
+                    <!-- img 插入图片。src 指定图片路径，alt 是图片加载失败时显示的替代文字，class 用于在 CSS 里设置图片大小和裁剪方式 -->
+                    <div class="info-text"> <!-- 专门用来包裹各项文字信息的内部容器 -->
+                        <p><strong>姓名：</strong>xxx</p> <!-- p 是段落标签。strong 标签表示重要强调，浏览器默认会将里面的文字加粗显示 -->
+                        <p><strong>学号：</strong>xxx</p> <!-- 显示学号信息的段落 -->
+                        <p><strong>班级：</strong>xxx</p> <!-- 显示班级信息的段落 -->
+                        <p><strong>出生年月：</strong>xxx</p> <!-- 显示出生年月的段落 -->
+                        <p><strong>兴趣爱好及特长：</strong>xxx</p> <!-- 显示爱好信息的段落 -->
+                        <p><strong>学院链接：</strong><a href="http://aia.hust.edu.cn" target="_blank">人工智能与自动化学院</a></p>
+                        <!-- a 标签创建可点击的超链接。href 定义跳转网址，target="_blank" 表示在新标签页中打开这个链接，不会覆盖当前页面 -->
+                    </div> <!-- 文字信息容器结束 -->
+                </div> <!-- info-layout 布局容器结束 -->
+            </div> <!-- 个人信息区块结束 -->
+
+            <div class="section grades-section"> <!-- 右侧（或下方）的区块容器，专门用来放置“课程成绩”相关内容 -->
+                <h2>课程成绩录入与查询</h2> <!-- 成绩模块的二级标题 -->
+                <table id="gradesTable">
+                    <!-- table 创建表格。id="gradesTable" 给表格发放一个全网页唯一的“身份证号”，方便后续被 JavaScript 精准找到并操作 -->
+                    <thead> <!-- thead 表格的“头部”区域，通常用来放列名（表头字段） -->
+                        <tr> <!-- tr (Table Row) 代表表格中的“一行” -->
+                            <th>课程名称</th> <!-- th (Table Header) 代表“表头单元格”，里面的文字默认会加粗并居中对齐 -->
+                            <th>学分</th> <!-- 这一列表头的名称变为了“学分” -->
+                            <th>成绩</th> <!-- 成绩列的表头 -->
+                            <th>操作</th> <!-- 操作列的表头，用来放按钮 -->
+                        </tr> <!-- 表头首行结束 -->
+                    </thead> <!-- 表格头部结束 -->
+                    <tbody> <!-- tbody 表格的“主体”区域，用来放置真正的一行行数据内容 -->
+                        <tr> <!-- 第一行数据 -->
+                            <td>信号与系统</td> <!-- td (Table Data) 代表普通的“数据单元格” -->
+                            <td>2.5</td> <!-- 填入学分数据 2.5 -->
+                            <td>90</td> <!-- 填入成绩数据 90 -->
+                            <td> <!-- 最后一个单元格里放入了两个交互按钮 -->
+                                <button class="edit-btn">编辑</button>
+                                <!-- button 创建按钮。class 属性方便 JavaScript 给它绑定点击事件（点击变输入框） -->
+                                <button class="del-btn">删除</button> <!-- 删除这行数据的按钮 -->
+                            </td> <!-- 操作列的单元格结束 -->
+                        </tr> <!-- 第一行结束 -->
+                        <tr> <!-- 第二行数据开始 -->
+                            <td>自动控制原理</td>
+                            <td>3</td>
+                            <td>88</td> <!-- 将课程、学分、成绩分别放入各自的 td 单元格中 -->
+                            <td> <!-- 该行的操作列 -->
+                                <button class="edit-btn">编辑</button> <!-- 编辑按钮 -->
+                                <button class="del-btn">删除</button> <!-- 删除按钮 -->
+                            </td> <!-- 操作列结束 -->
+                        </tr> <!-- 第二行结束 -->
+                        <tr> <!-- 第三行数据开始 -->
+                            <td>计算机组成原理</td>
+                            <td>3.5</td>
+                            <td>92</td> <!-- 对应课程数据填充 -->
+                            <td> <!-- 该行的操作列 -->
+                                <button class="edit-btn">编辑</button> <!-- 编辑按钮 -->
+                                <button class="del-btn">删除</button> <!-- 删除按钮 -->
+                            </td> <!-- 操作列结束 -->
+                        </tr> <!-- 第三行结束 -->
+                        <tr> <!-- 第四行数据开始 -->
+                            <td>数字逻辑</td>
+                            <td>3</td>
+                            <td>85</td> <!-- 对应课程数据填充 -->
+                            <td> <!-- 该行的操作列 -->
+                                <button class="edit-btn">编辑</button> <!-- 编辑按钮 -->
+                                <button class="del-btn">删除</button> <!-- 删除按钮 -->
+                            </td> <!-- 操作列结束 -->
+                        </tr> <!-- 第四行结束 -->
+                        <tr> <!-- 第五行数据开始 -->
+                            <td>C++程序设计</td>
+                            <td>2.5</td>
+                            <td>89</td> <!-- 对应课程数据填充 -->
+                            <td> <!-- 该行的操作列 -->
+                                <button class="edit-btn">编辑</button> <!-- 编辑按钮 -->
+                                <button class="del-btn">删除</button> <!-- 删除按钮 -->
+                            </td> <!-- 操作列结束 -->
+                        </tr> <!-- 第五行结束 -->
+                    </tbody> <!-- 表格主体数据区域结束 -->
+                    <tfoot> <!-- tfoot 表格的“底部/脚注”区域，常用于放置数据统计或汇总信息 -->
+                        <tr> <!-- 汇总行开始 -->
+                            <td colspan="2" style="text-align: right;"><strong>加权平均分：</strong></td>
+                            <!-- colspan="2" 是合并单元格属性，让这个格横跨 2 列显示。style 属性是内联 CSS，强制文字靠右对齐 -->
+                            <td colspan="2" id="weightedAverage" class="highlight-score">计算中...</td>
+                            <!-- 同样横跨 2 列，并赋予唯一 ID(weightedAverage)，供 JS 算完平均分后，找到这里并替换掉“计算中...”这几个字 -->
+                        </tr> <!-- 汇总行结束 -->
+                    </tfoot> <!-- 表格底部区域结束 -->
+                </table> <!-- 整个表格结构结束 -->
+            </div> <!-- 成绩单区块结束 -->
+        </div> <!-- main-content 主内容容器结束 -->
+
+        <footer> <!-- footer 是语义化标签，代表整个页面或区块的“页脚”，通常放版权声明、备案号等 -->
+            <p>&copy; 2026 xxx. 版权所有.</p> <!-- &copy; 是一种 HTML 实体符号转义，用来在页面上安全地显示版权的圆圈 C 符号 (©) -->
+        </footer> <!-- 页脚结束 -->
+    </div> <!-- container 最外层的主结构容器结束 -->
+
+    <script src="script.js"></script>
+    <!-- script 标签用于引入外部的 JavaScript 逻辑代码。通常放在 body 闭合标签前，是为了保证整个 HTML 网页结构先加载出来，然后再去加载 JS，避免网页出现白屏卡顿或 JS 找不到表格元素 -->
+</body> <!-- 网页所有可见主体内容结束 -->
+
+</html> <!-- HTML 文档彻底结束 -->

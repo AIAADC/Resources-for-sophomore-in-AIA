@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?> <!-- 声明这是一个 XML 文档，版本为 1.0，采用 UTF-8 编码以完美支持中文 -->
+<?xml-stylesheet type="text/xsl" href="transform.xsl"?> <!-- 处理指令：告诉浏览器使用同目录下的 transform.xsl 样式表文件来转换和渲染本数据 -->
+
+<profile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="person.xsd"> 
+    <!-- profile 是整个 XML 数据的“根节点”（最外层标签）。xmlns:xsi 引入了标准 Schema 实例命名空间 -->
+    <!-- 绑定校验文件：指定使用同目录下的 person.xsd 文件，来严格校验当前 XML 的标签顺序和数据类型是否合法 -->
+
+    <basicInfo> <!-- 个人基本信息区块的父节点开始 -->
+        <studentID>U202414188</studentID> <!-- 定义学号节点，内部包裹着具体的学号数据 -->
+        <name>xxx</name> <!-- 定义姓名节点，存储你的名字 -->
+        <class>xxx</class> <!-- 定义班级节点，存储班级信息 -->
+        <hobbies>xxx</hobbies> <!-- 定义兴趣爱好节点，存储你的爱好 -->
+        <photo>xxx.jpg</photo> <!-- 定义照片节点，这里存储的是照片的文件名，XSLT 会读取它并放进 <img> 标签的 src 属性中 -->
+    </basicInfo> <!-- 个人基本信息区块结束 -->
+
+    <courses> <!-- 课程成绩列表区块的父节点开始，用来包裹所有的课程 -->
+        <course> <!-- 定义一门独立的课程节点（由于包含多门课，这个同名节点会在下面循环出现） -->
+            <courseName>信号与系统</courseName> <!-- 课程名称节点 -->
+            <hours>64</hours> <!-- 学时节点。如果在 person.xsd 中设置了类型，这里就必须填入正整数 -->
+            <score>90</score> <!-- 成绩节点。同样会被 XSD 限制为只能输入数字类型 -->
+        </course> <!-- 第一门课程节点结束 -->
+        
+        <course> <!-- 第二门课程节点开始 -->
+            <courseName>自动控制原理</courseName> <!-- 课程名称：自动控制原理 -->
+            <hours>48</hours> <!-- 这门课的学时是 48 -->
+            <score>88</score> <!-- 这门课的成绩是 88 -->
+        </course> <!-- 第二门课程节点结束 -->
+        
+        <course> <!-- 第三门课程节点开始 -->
+            <courseName>计算机组成原理</courseName> <!-- 课程名称：计算机组成原理 -->
+            <hours>64</hours> <!-- 这门课的学时是 64 -->
+            <score>92</score> <!-- 这门课的成绩是 92 -->
+        </course> <!-- 第三门课程节点结束 -->
+        
+        <course> <!-- 第四门课程节点开始 -->
+            <courseName>数字逻辑</courseName> <!-- 课程名称：数字逻辑 -->
+            <hours>48</hours> <!-- 这门课的学时是 48 -->
+            <score>100</score> <!-- 成绩非常棒！这门课的成绩是满分 100 -->
+        </course> <!-- 第四门课程节点结束 -->
+        
+        <course> <!-- 第五门课程节点开始 -->
+            <courseName>C++程序设计</courseName> <!-- 课程名称：C++程序设计 -->
+            <hours>32</hours> <!-- 这门课的学时是 32 -->
+            <score>89</score> <!-- 这门课的成绩是 89 -->
+        </course> <!-- 第五门课程节点结束 -->
+    </courses> <!-- 课程成绩列表区块结束 -->
+
+</profile> <!-- 根节点结束，标志着整个 XML 文档代码的终结 -->

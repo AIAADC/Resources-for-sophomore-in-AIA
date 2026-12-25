@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="profile">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="basicInfo">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="studentID" type="xs:string"/>
+                            <xs:element name="name" type="xs:string"/>
+                            <xs:element name="class" type="xs:string"/>
+                            <xs:element name="hobbies" type="xs:string"/>
+                            <xs:element name="photo" type="xs:string"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+
+                <xs:element name="courses">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="course" maxOccurs="unbounded">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="courseName" type="xs:string"/>
+                                        <xs:element name="hours" type="xs:positiveInteger"/>
+                                        <xs:element name="score" type="xs:decimal"/>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
