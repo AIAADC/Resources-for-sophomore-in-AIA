@@ -1,0 +1,832 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage{iftex}
+\ifXeTeX\else
+  \errmessage{Please compile this document with XeLaTeX}
+\fi
+
+\usepackage[margin=2.15cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,array,tabularx,longtable,multirow}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tikz}
+
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\setCJKmainfont{FandolSong-Regular}
+\setCJKsansfont{FandolHei-Regular}
+\setCJKmonofont{FandolFang-Regular}
+
+\definecolor{navy}{RGB}{24,63,106}
+\definecolor{teal}{RGB}{25,118,108}
+\definecolor{amber}{RGB}{183,99,18}
+\definecolor{paper}{RGB}{251,249,244}
+\definecolor{mist}{RGB}{239,247,249}
+\definecolor{cream}{RGB}{255,248,232}
+\definecolor{soft}{RGB}{246,247,249}
+
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=teal,citecolor=navy}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.35em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{运筹学期末真题精排与预测卷}
+\fancyhead[R]{纯 LaTeX 可编辑版}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{amber}}{\thesubsubsection}{0.7em}{}
+
+\tcbset{
+  enhanced,
+  breakable,
+  boxrule=0.7pt,
+  arc=1.8mm,
+  left=2.4mm,right=2.4mm,top=1.5mm,bottom=1.5mm,
+  fonttitle=\bfseries
+}
+\newtcolorbox{paperbox}[1][]{colback=paper,colframe=navy,title=#1}
+\newtcolorbox{questionbox}[1][]{colback=white,colframe=navy,title=#1}
+\newtcolorbox{answerbox}[1][]{colback=mist,colframe=teal,title=#1}
+\newtcolorbox{tipbox}[1][]{colback=cream,colframe=amber,title=#1}
+
+\newcommand{\score}[1]{\hfill{\color{amber}\bfseries（#1分）}}
+\newcommand{\blank}[1]{\underline{\hspace{#1}}}
+\newcommand{\examtitle}[3]{
+  \begin{center}
+  {\Large\bfseries #1}\\[-0.05cm]
+  {\large #2}\\[0.1cm]
+  \begin{tabular}{p{3.0cm}p{4.2cm}p{3.0cm}p{4.2cm}}
+  课程名称：& 运筹学（一） & 试卷类型：& #3\\
+  考试形式：& 闭卷 & 适用对象：& 本科生课程考试\\
+  \end{tabular}
+  \end{center}
+}
+
+\begin{document}
+
+\begin{titlepage}
+\pagecolor{paper}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.north west) rectangle ([yshift=-3.2cm]current page.north east);
+  \fill[teal!85!black] ([yshift=-3.2cm]current page.north west) -- ([xshift=7.4cm,yshift=-3.2cm]current page.north west) -- ([xshift=5.4cm,yshift=-4.25cm]current page.north west) -- ([yshift=-4.25cm]current page.north west) -- cycle;
+  \draw[amber,line width=1.3pt] ([xshift=1.6cm,yshift=-5.2cm]current page.north west) -- ([xshift=18.1cm,yshift=-5.2cm]current page.north west);
+\end{tikzpicture}
+\vspace*{1.1cm}
+{\Huge\bfseries\color{white} 运筹学期末真题精排}\\[0.28cm]
+{\Huge\bfseries\color{white} 与 2026 预测模拟卷}\\[0.5cm]
+{\Large\bfseries\color{white} 纯 LaTeX 可编辑版}\\[1.7cm]
+\begin{paperbox}[整理说明]
+本文档不嵌入扫描图片，所有题面、公式、表格、参考解答均用 LaTeX 重新排版。历年真题部分依据扫描卷 OCR 草稿与人工辨读整理；预测卷依据文件夹内课件、复习指南和历年题型规律拟定。
+\end{paperbox}
+\vfill
+\begin{center}
+{\large 线性规划 \quad 单纯形法 \quad 对偶与灵敏度 \quad 运输问题 \quad 目标规划 \quad 整数规划}\\[0.35cm]
+{\large \today}
+\end{center}
+\end{titlepage}
+\nopagecolor
+
+\tableofcontents
+\clearpage
+
+\section{历年真题题型总览}
+
+\begin{paperbox}[命题结构]
+从可辨识的 2014--2015、2015--2016、2018--2019、2020--2021 学年度试卷来看，本课程期末卷稳定围绕六类问题展开：线性规划建模与标准化、单纯形法和人工变量法、整数规划割平面法、对偶与互补松弛、运输问题表上作业法、目标规划建模。近年来课件又系统加入灵敏度分析、0-1 规划和指派问题，因此预测卷也相应强化这些模块。
+\end{paperbox}
+
+\begin{longtable}{p{3.2cm}p{8.1cm}p{3.3cm}}
+\toprule
+模块 & 历年常见考法 & 复习优先级\\
+\midrule
+\endhead
+线性规划建模 & 给生产计划、资源约束、需求上下界，要求建模并化标准型 & 极高\\
+单纯形法 & 构造初始表、判断入基出基、由最终表读最优解 & 极高\\
+人工变量法 & 大 \(M\) 法、两阶段法、含 \(=\) 或 \(\ge\) 约束的求解 & 高\\
+整数规划 & 在 LP 松弛最优表上构造 Gomory 割平面，再用对偶单纯形法 & 高\\
+对偶问题 & 写对偶、互补松弛求解、影子价格解释采购/出租是否合算 & 极高\\
+运输问题 & 伏格尔法或最小元素法求初始方案，位势法检验并调整 & 极高\\
+目标规划 & 引入正负偏差变量，按优先级写目标函数和目标约束 & 高\\
+指派/0-1 & 匈牙利法、0-1 变量建模、任务分配最小成本 & 中高\\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\section{2020--2021 学年度第一学期真题重排}
+
+\examtitle{华中科技大学本科生课程考试试卷}{2020--2021 学年度第一学期}{B 卷}
+
+\begin{questionbox}[一、线性规划与单纯形法 \score{25}]
+试求解如下线性规划问题：
+\[
+\begin{aligned}
+\max\quad z&=x_1-x_2+3x_3,\\
+\text{s.t.}\quad
+x_1+2x_2+x_3&\ge 1,\\
+x_1+2x_3&\le 1,\\
+x_1,x_2,x_3&\ge0.
+\end{aligned}
+\]
+\begin{enumerate}
+  \item 将原问题化为标准型。
+  \item 构建初始单纯形表并用单纯形法求解。
+  \item 写出最优解和最优值。
+\end{enumerate}
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+标准化可写为
+\[
+\begin{aligned}
+\max\quad z&=x_1-x_2+3x_3,\\
+\frac12x_1+x_2+\frac12x_3-x_4&=\frac12,\\
+x_1+2x_3+x_5&=1,\\
+x_1,x_2,x_3,x_4,x_5&\ge0.
+\end{aligned}
+\]
+由单纯形表迭代，最终得到
+\[
+x_1=0,\qquad x_2=\frac14,\qquad x_3=\frac12,\qquad z^*=\frac54.
+\]
+\end{answerbox}
+
+\begin{questionbox}[二、整数规划与割平面法 \score{20}]
+若题一中再添加 \(x_1,x_2,x_3\) 均为整数的约束，请用割平面法进行求解。
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+由题一最后一个单纯形表中含分数右端项的一行可构造割平面。例如由
+\[
+\frac12=\frac12x_1+x_3+\frac12x_5
+\]
+可得
+\[
+\frac12-\frac12x_1-\frac12x_5\le0,\qquad
+-x_1-x_5\le-1.
+\]
+将该割平面化为等式并加入最终单纯形表，用对偶单纯形法继续迭代。最终所有变量为整数且检验数满足最优性条件，得到整数规划最优解
+\[
+x_1=1,\qquad x_2=0,\qquad x_3=0,\qquad z^*=1.
+\]
+\end{answerbox}
+
+\begin{questionbox}[三、对偶与影子价格 \score{20}]
+已知问题
+\[
+\begin{aligned}
+\min\quad z&=-x_1+x_2,\\
+\text{s.t.}\quad
+-x_1+2x_2&\ge3,\\
+3x_1&\le1,\\
+-x_1+x_2&\ge1,\\
+x_1,x_2&\ge0
+\end{aligned}
+\]
+的最优解为 \(x_1=1/3,\ x_2=5/3\)。试分析：
+\begin{enumerate}
+  \item 利用互补松弛性求其对偶问题的最优解。
+  \item 若第 2 个约束表示某设备加工台时约束，且可以每单位台时 2 个利润单位的价格出租该设备，是否应该出租？为什么？
+\end{enumerate}
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+将原问题统一为极小化的 \(\ge\) 形式：
+\[
+\begin{aligned}
+\min\quad z&=-x_1+x_2,\\
+-x_1+2x_2&\ge3,\\
+-3x_1&\ge-1,\\
+-x_1+x_2&\ge1,\\
+x_1,x_2&\ge0.
+\end{aligned}
+\]
+其对偶为
+\[
+\begin{aligned}
+\max\quad \omega&=3y_1-y_2+y_3,\\
+-y_1-3y_2-y_3&\le -1,\\
+2y_1+y_3&\le1,\\
+y_1,y_2,y_3&\ge0.
+\end{aligned}
+\]
+由互补松弛，原问题最优点处前两个约束紧、第三个约束松，故 \(y_3=0\)，且
+\[
+\begin{cases}
+-y_1-3y_2=-1,\\
+2y_1=1,\\
+y_3=0.
+\end{cases}
+\]
+解得
+\[
+y_1=\frac12,\qquad y_2=\frac16,\qquad y_3=0.
+\]
+第 2 个约束的影子价格为 \(y_2=1/6\)。若出租价格为 2 个利润单位，高于影子价格，应出租。
+\end{answerbox}
+
+\begin{questionbox}[四、运输问题 \score{25}]
+某公司的甲、乙两个产地分别向 \(A,B,C\) 三个销地提供产品。请用伏格尔法给出初始方案，再用位势法检验，求总运费最小的运输方案。
+\[
+\begin{array}{c|ccc|c}
+\toprule
+ & A & B & C & \text{产量}\\
+\midrule
+\text{甲} & 6 & 4 & 10 & 7\\
+\text{乙} & 8 & 7 & 2 & 4\\
+\midrule
+\text{销量} & 2 & 5 & 4 & 11\\
+\bottomrule
+\end{array}
+\]
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+该问题产销平衡。伏格尔法可得一组初始基可行方案：
+\[
+x_{11}=2,\quad x_{12}=5,\quad x_{23}=4,
+\]
+其余变量为 0。位势法检验非基格检验数均非负，因此该方案已最优。最小运费为
+\[
+2\times6+5\times4+4\times2=40.
+\]
+即甲地向 \(A,B\) 分别运送 \(2,5\) 个单位，乙地向 \(C\) 运送 \(4\) 个单位。
+\end{answerbox}
+
+\begin{questionbox}[五、目标规划建模 \score{10}]
+某厂生产 \(A,B\) 两种产品。产品 \(A,B\) 每件工时消耗分别为 4 小时和 6 小时，每天总工时为 24 小时；每件产品 \(A,B\) 的利润分别为 50 元和 70 元。经营目标如下：
+\begin{enumerate}
+  \item \(P_1\)：利润指标定为每天不低于 2800 元；
+  \item \(P_2\)：产品 \(A\) 的产量多于产品 \(B\) 的产量。
+\end{enumerate}
+试建立目标规划模型，只建模不求解。
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+设 \(x_1,x_2\) 分别为 \(A,B\) 的每天产量。引入偏差变量 \(d_i^-,d_i^+\ge0\)，则
+\[
+\begin{aligned}
+\min\quad &P_1d_1^-+P_2d_2^-,\\
+50x_1+70x_2+d_1^- -d_1^+&=2800,\\
+4x_1+6x_2&\le24,\\
+x_1-x_2+d_2^- -d_2^+&=0,\\
+x_1,x_2,d_i^-,d_i^+&\ge0.
+\end{aligned}
+\]
+\end{answerbox}
+
+\clearpage
+\section{2018--2019 学年度第一学期真题重排}
+
+\examtitle{华中科技大学本科生课程考试试卷}{2018--2019 学年度第一学期}{A 卷}
+
+\begin{questionbox}[一、人工变量法与单纯形法 \score{20}]
+试求解如下线性规划问题：
+\[
+\begin{aligned}
+\max\quad z&=2x_1+3x_2-5x_3,\\
+\text{s.t.}\quad x_1+x_2+x_3&=7,\\
+2x_1-5x_2+x_3&\ge10,\\
+x_1,x_2,x_3&\ge0.
+\end{aligned}
+\]
+要求引入人工变量，建立初始单纯形表并求最优解。
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+引入松弛变量和人工变量后，可采用大 \(M\) 法：
+\[
+\max z=2x_1+3x_2-5x_3+0x_4-Mx_5-Mx_6.
+\]
+经单纯形迭代，基变量中不再含人工变量，且检验数均非正，最优解为
+\[
+x^*=\left(\frac{45}{7},0,\frac{4}{7}\right),\qquad z^*=\frac{102}{7}.
+\]
+\end{answerbox}
+
+\begin{questionbox}[二、单纯形表参数判断 \score{10}]
+某极大化问题的单纯形表中无人工变量，表中含待定常数 \(a_1,a_2,c_1,c_2,d\)。试说明这些常数满足何条件时，以下结论成立：
+\begin{enumerate}
+  \item 表中解为唯一最优解；
+  \item 表中解为无穷多最优解之一；
+  \item 下一步迭代将以 \(x_1\) 替换基变量 \(x_5\)；
+  \item 该线性规划问题具有无界解。
+\end{enumerate}
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+对极大化问题，基可行且所有非基变量检验数非正时最优。
+\[
+\begin{array}{ll}
+\text{唯一最优：} & d\ge0,\ c_1<0,\ c_2<0;\\
+\text{无穷多最优：} & d\ge0,\ c_1\le0,\ c_2\le0,\ c_1c_2=0;\\
+\text{\(x_1\) 入基替换 \(x_5\)：} & d\ge0,\ c_1>0,\ a_2>0,\ \text{且最小比值对应 }x_5;\\
+\text{无界解：} & d\ge0,\ c_2>0,\ a_1\le0.
+\end{array}
+\]
+\end{answerbox}
+
+\begin{questionbox}[三、对偶与互补松弛 \score{20}]
+已知线性规划问题
+\[
+\begin{aligned}
+\max\quad z&=x_1+2x_2+3x_3+4x_4,\\
+x_1+2x_2+2x_3+3x_4&\le20,\\
+2x_1+x_2+3x_3+2x_4&\le20,\\
+x_1-x_2+x_3-x_4&\le1,\\
+x_1,x_2,x_3,x_4&\ge0,
+\end{aligned}
+\]
+其对偶最优解为 \(y^*=(6/5,1/5,0)\)。试：
+\begin{enumerate}
+  \item 写出该问题的对偶问题；
+  \item 利用互补松弛定理求原问题最优解；
+  \item 若前两个约束分别表示原料 I 和 II 的供应约束，现有人提议以每单位 1 元价格采购原料 I 和 II，是否合算？
+\end{enumerate}
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+对偶问题为
+\[
+\begin{aligned}
+\min\quad w&=20y_1+20y_2+y_3,\\
+y_1+2y_2+y_3&\ge1,\\
+2y_1+y_2-y_3&\ge2,\\
+2y_1+3y_2+y_3&\ge3,\\
+3y_1+2y_2-y_3&\ge4,\\
+y_1,y_2,y_3&\ge0.
+\end{aligned}
+\]
+代入 \(y^*\) 可知第 3、4 条对偶约束紧，第 1、2 条松，故 \(x_1^*=x_2^*=0\)。又 \(y_1^*,y_2^*>0\)，原问题前两条约束紧：
+\[
+2x_3+3x_4=20,\qquad 3x_3+2x_4=20,
+\]
+解得
+\[
+x^*=(0,0,4,4),\qquad z^*=28.
+\]
+影子价格为 \(y_1^*=6/5,\ y_2^*=1/5\)。以 1 元采购原料 I 合算，采购原料 II 不合算。
+\end{answerbox}
+
+\begin{questionbox}[四、运输问题 \score{20}]
+某公司下属 3 个工厂甲、乙、丙，分别向 4 个销售地 \(A,B,C,D\) 提供产品。求费用最小的运输方案，并写出运输问题数学模型。若所有运价都翻一倍，或所有运价都加上 10，最优方案是否改变？
+\[
+\begin{array}{c|cccc|c}
+\toprule
+&A&B&C&D&\text{产量}\\
+\midrule
+\text{甲}&18&16&18&7&27\\
+\text{乙}&14&8&12&7&24\\
+\text{丙}&11&14&15&10&36\\
+\midrule
+\text{销量}&30&15&21&21&87\\
+\bottomrule
+\end{array}
+\]
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+一组最优运输方案为
+\[
+\begin{array}{c|cccc|c}
+\toprule
+&A&B&C&D&\text{产量}\\
+\midrule
+\text{甲}&0&0&6&21&27\\
+\text{乙}&0&15&9&0&24\\
+\text{丙}&30&0&6&0&36\\
+\midrule
+\text{销量}&30&15&21&21&87\\
+\bottomrule
+\end{array}
+\]
+最小运费为
+\[
+6\cdot18+21\cdot7+15\cdot8+9\cdot12+30\cdot11+6\cdot15=903.
+\]
+数学模型为
+\[
+\min z=\sum_{i=1}^{3}\sum_{j=1}^{4}c_{ij}x_{ij},
+\]
+\[
+\sum_{j=1}^{4}x_{ij}=a_i\quad(i=1,2,3),\qquad
+\sum_{i=1}^{3}x_{ij}=b_j\quad(j=1,2,3,4),\qquad x_{ij}\ge0.
+\]
+所有运价翻倍不改变检验数正负性；所有运价统一加 10 时，由于每个可行方案总运量相同，也不改变最优方案。
+\end{answerbox}
+
+\begin{questionbox}[五、目标规划建模 \score{15}]
+某彩色电视机组装工厂生产 \(A,B,C\) 三种规格电视机。三种产品装配工时分别为 \(6,8,10\) 小时；生产线每月正常工作时间为 200 小时；每台利润分别为 500 元、650 元和 800 元；每月销量预计为 \(12,10,6\) 台。经营目标如下：
+\begin{enumerate}
+  \item \(P_1\)：利润不低于 \(1.6\times10^4\) 元；
+  \item \(P_2\)：充分利用生产能力；
+  \item \(P_3\)：加班时间不超过 24 小时；
+  \item \(P_4\)：产量以预计销量为标准，既不低于也不超过预计销量。
+\end{enumerate}
+试建立目标规划模型。
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+设 \(x_1,x_2,x_3\) 为三种电视机产量，引入偏差变量 \(d_i^-,d_i^+\ge0\)。可建立
+\[
+\min\ P_1d_1^-+P_2d_2^-+P_3d_3^++P_4\sum_{j=4}^{6}(d_j^-+d_j^+),
+\]
+\[
+\begin{aligned}
+500x_1+650x_2+800x_3+d_1^- -d_1^+&=16000,\\
+6x_1+8x_2+10x_3+d_2^- -d_2^+&=200,\\
+6x_1+8x_2+10x_3+d_3^- -d_3^+&=224,\\
+x_1+d_4^- -d_4^+&=12,\\
+x_2+d_5^- -d_5^+&=10,\\
+x_3+d_6^- -d_6^+&=6,\\
+x_i,d_i^-,d_i^+&\ge0.
+\end{aligned}
+\]
+\end{answerbox}
+
+\clearpage
+\section{2015--2016 学年度第一学期真题重排}
+
+\examtitle{华中科技大学本科生课程考试试卷}{2015--2016 学年度第一学期}{A 卷}
+
+\begin{questionbox}[一、生产计划建模与标准化 \score{10}]
+某工厂每月生产 \(A,B,C\) 三种产品。单件产品的原材料消耗、设备台时、资源限量及利润如下：
+\[
+\begin{array}{c|ccc|c}
+\toprule
+&A&B&C&\text{资源限量}\\
+\midrule
+\text{材料/kg}&1.5&1.2&4&2500\\
+\text{设备/台时}&3&1.6&1.2&1400\\
+\midrule
+\text{利润/元}&10&14&12&\\
+\bottomrule
+\end{array}
+\]
+市场需求预测：三种产品最低月需求量分别为 \(150,260,120\)，最高月需求量分别为 \(250,310,130\)。建立使月利润最大的数学模型，并化为标准型。
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+设 \(x_1,x_2,x_3\) 分别为 \(A,B,C\) 月产量：
+\[
+\begin{aligned}
+\max\quad z&=10x_1+14x_2+12x_3,\\
+1.5x_1+1.2x_2+4x_3&\le2500,\\
+3x_1+1.6x_2+1.2x_3&\le1400,\\
+150\le x_1\le250,\quad
+260\le x_2\le310,\quad
+120\le x_3\le130,\\
+x_1,x_2,x_3&\ge0.
+\end{aligned}
+\]
+引入松弛或剩余变量后即可化为等式标准型。
+\end{answerbox}
+
+\begin{questionbox}[二、单纯形法与人工变量 \score{25}]
+用单纯形法求解：
+\[
+\begin{aligned}
+\max\quad z&=-3x_1+x_3,\\
+x_1+x_2+x_3&\le6,\\
+-2x_1+x_2-x_3&\ge1,\\
+3x_2+x_3&=9,\\
+x_1,x_2,x_3&\ge0.
+\end{aligned}
+\]
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+先加入松弛变量、剩余变量和人工变量，将问题转为大 \(M\) 法标准型：
+\[
+\max z=-3x_1+x_3-Mx_6-Mx_7.
+\]
+之后列初始单纯形表进行迭代。评分重点为：约束标准化正确、人工变量系数处理正确、换入换出变量判断正确、最终人工变量离基且为零。
+\end{answerbox}
+
+\begin{questionbox}[三、运输问题与表上作业法 \score{20}]
+给定一个 3 个产地、4 个销地的运输问题，要求：
+\begin{enumerate}
+  \item 判断是否为产销平衡问题；
+  \item 用伏格尔法或最小元素法求初始可行方案；
+  \item 用位势法检验并调整，求最优方案。
+\end{enumerate}
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+表上作业法通用步骤如下：
+\begin{enumerate}
+  \item 若总产量等于总销量，为平衡运输问题；否则添加虚拟产地或销地。
+  \item 用伏格尔法计算行差和列差，在最大差额对应行或列中选择最小运价格分配。
+  \item 对基变量格求位势 \(u_i+v_j=c_{ij}\)，对非基变量格计算 \(\Delta_{ij}=c_{ij}-u_i-v_j\)。
+  \item 若所有 \(\Delta_{ij}\ge0\)，当前方案最优；否则选负检验数入基，沿闭回路调整。
+\end{enumerate}
+\end{answerbox}
+
+\begin{questionbox}[四、目标规划建模 \score{15}]
+生产 \(A,B,C\) 三类产品，给出利润、工时、销售预测和多个优先级目标，要求建立目标规划模型。该类题核心是按优先级分别惩罚欠达成或超达成偏差。
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+设 \(x_j\) 为第 \(j\) 类产品产量，引入 \(d_i^-,d_i^+\)。若目标为“不低于某值”，惩罚 \(d_i^-\)；若目标为“不超过某值”，惩罚 \(d_i^+\)；若目标为“尽量等于某值”，同时惩罚 \(d_i^-+d_i^+\)。最终目标函数按
+\[
+\min\ P_1(\cdots)+P_2(\cdots)+\cdots,\qquad P_1\gg P_2\gg\cdots
+\]
+排列。
+\end{answerbox}
+
+\clearpage
+\section{2014--2015 学年度第一学期真题重排}
+
+\examtitle{华中科技大学本科生课程考试试卷}{2014--2015 学年度第一学期}{A 卷}
+
+\begin{questionbox}[一、线性规划建模、标准化与单纯形法]
+某厂利用两种原料生产甲、乙、丙三种产品。已知生产单位产品所需原料、单件利润及原料拥有量如下。回答：
+\begin{enumerate}
+  \item 求使该厂获利最大的生产计划数学模型；
+  \item 将模型化为标准型；
+  \item 用单纯形法求最优解。
+\end{enumerate}
+\[
+\begin{aligned}
+\max\quad z&=4x_1+3x_2+5x_3,\\
+7x_1+3x_2+5x_3&\le50,\\
+3x_1+4x_2+5x_3&\le30,\\
+x_1,x_2,x_3&\ge0.
+\end{aligned}
+\]
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+标准型为
+\[
+\begin{aligned}
+\max\quad z&=4x_1+3x_2+5x_3+0x_4+0x_5,\\
+7x_1+3x_2+5x_3+x_4&=50,\\
+3x_1+4x_2+5x_3+x_5&=30,\\
+x_1,x_2,x_3,x_4,x_5&\ge0.
+\end{aligned}
+\]
+由单纯形法可得最优解
+\[
+x^*=(5,0,3),\qquad z^*=35.
+\]
+\end{answerbox}
+
+\begin{questionbox}[二、大 \(M\) 法求解线性规划 \score{10}]
+求解线性规划：
+\[
+\begin{aligned}
+\min\quad z&=2x_1+x_2+5x_3,\\
+x_1+x_2-x_3&\ge6,\\
+-2x_1+x_3&\ge2,\\
+x_1,x_2,x_3&\ge0.
+\end{aligned}
+\]
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+增加剩余变量 \(x_4,x_5\)，再加入人工变量 \(x_6,x_7\)，可写为
+\[
+\begin{aligned}
+\min\quad z&=2x_1+x_2+5x_3+Mx_6+Mx_7,\\
+x_1+x_2-x_3-x_4+x_6&=6,\\
+-2x_1+x_3-x_5+x_7&=2,\\
+x_1,\ldots,x_7&\ge0.
+\end{aligned}
+\]
+随后按大 \(M\) 法列单纯形表迭代。
+\end{answerbox}
+
+\begin{questionbox}[三、割平面法与整数规划]
+给定线性规划松弛问题的最优单纯形表，若最优解含分数变量，要求构造 Gomory 割平面并继续求整数最优解。
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+若最优表中某一基变量行写作
+\[
+x_B=b-\sum_j a_jx_j,\qquad b\notin\mathbb Z,
+\]
+则可由小数部分构造割平面
+\[
+\sum_j \{a_j\}x_j\ge \{b\}.
+\]
+加入割平面后通常破坏原可行性但保持最优性，可用对偶单纯形法恢复可行并继续迭代。
+\end{answerbox}
+
+\begin{questionbox}[四、指派问题]
+用匈牙利法求给定成本矩阵的最优指派。要求写出行减、列减、画最少直线、调整矩阵和最终指派。
+\end{questionbox}
+
+\begin{answerbox}[参考解答]
+匈牙利法步骤：
+\begin{enumerate}
+  \item 每行减去该行最小元素；
+  \item 每列减去该列最小元素；
+  \item 用最少直线覆盖所有 0 元素；
+  \item 若直线数等于阶数，可在 0 元素中选独立零得到最优指派；
+  \item 否则用未覆盖元素的最小值调整矩阵后继续。
+\end{enumerate}
+\end{answerbox}
+
+\clearpage
+\section{2026 年期末预测模拟卷}
+
+\begin{center}
+{\LARGE\bfseries 华中科技大学本科生课程考试预测卷}\\[0.2cm]
+{\Large 运筹学（一）}\\[0.2cm]
+\begin{tabular}{p{3.2cm}p{4.0cm}p{3.2cm}p{4.0cm}}
+考试形式：& 闭卷 & 考试时间：& 120 分钟\\
+满分：& 100 分 & 预测依据：& 历年卷与课件\\
+\end{tabular}
+\end{center}
+
+\begin{questionbox}[一、线性规划与单纯形法 \score{20}]
+试求解：
+\[
+\begin{aligned}
+\max\quad z&=3x_1+4x_2+5x_3,\\
+x_1+2x_2+x_3&\le8,\\
+3x_1+2x_2+2x_3&\le12,\\
+x_1+x_2+2x_3&\le8,\\
+x_1,x_2,x_3&\ge0.
+\end{aligned}
+\]
+要求写出标准型、初始单纯形表、迭代过程和最优解。
+\end{questionbox}
+
+\begin{questionbox}[二、整数规划与割平面法 \score{15}]
+若第一题再增加 \(x_1,x_2,x_3\) 为非负整数的约束，请从线性规划松弛最优表出发构造一个 Gomory 割平面，并说明如何用对偶单纯形法继续求解。
+\end{questionbox}
+
+\begin{questionbox}[三、对偶与灵敏度分析 \score{18}]
+某工厂生产 \(A,B\) 两种产品，单位利润分别为 5 和 4。两种资源可用量分别为 24 和 18，消耗如下：
+\[
+\begin{array}{c|cc|c}
+\toprule
+&A&B&\text{资源量}\\
+\midrule
+\text{资源1}&3&2&24\\
+\text{资源2}&2&3&18\\
+\bottomrule
+\end{array}
+\]
+\begin{enumerate}
+  \item 建立原问题并写出对偶问题；
+  \item 若原最优解为 \(x_A=6,x_B=3,z=42\)，用互补松弛求对偶最优解；
+  \item 解释资源 1 增加 1 单位时最优值的变化；
+  \item 说明产品 \(B\) 利润改变时如何判断原最优解是否仍最优。
+\end{enumerate}
+\end{questionbox}
+
+\begin{questionbox}[四、运输问题 \score{17}]
+\[
+\begin{array}{c|cccc|c}
+\toprule
+&B_1&B_2&B_3&B_4&\text{产量}\\
+\midrule
+A_1&7&4&8&6&30\\
+A_2&5&6&7&4&40\\
+A_3&8&5&6&9&20\\
+\midrule
+\text{销量}&20&30&25&15&90\\
+\bottomrule
+\end{array}
+\]
+判断是否平衡；用最小元素法给出初始方案；用位势法求最优运输方案和最小运费。
+\end{questionbox}
+
+\begin{questionbox}[五、目标规划建模 \score{15}]
+企业生产 \(P,Q\)。每件 \(P\) 获利 8，占设备 2 小时、人工 1 小时；每件 \(Q\) 获利 6，占设备 1 小时、人工 2 小时。设备最多 80 小时，人工最多 90 小时。目标：
+\begin{enumerate}
+  \item \(P_1\)：利润不少于 300；
+  \item \(P_2\)：设备使用时间尽量不超过 75；
+  \item \(P_3\)：产品 \(P\) 产量尽量不少于 20。
+\end{enumerate}
+建立目标规划模型。
+\end{questionbox}
+
+\begin{questionbox}[六、指派问题与 0-1 建模 \score{15}]
+\[
+\begin{array}{c|cccc}
+\toprule
+&A&B&C&D\\
+\midrule
+\text{甲}&9&2&7&8\\
+\text{乙}&6&4&3&7\\
+\text{丙}&5&8&1&8\\
+\text{丁}&7&6&9&4\\
+\bottomrule
+\end{array}
+\]
+建立 0-1 整数规划模型，并求最优指派方案。
+\end{questionbox}
+
+\clearpage
+\section{预测卷参考答案}
+
+\begin{answerbox}[一]
+最优解为
+\[
+x_1=\frac45,\qquad x_2=\frac{12}{5},\qquad x_3=\frac{12}{5},\qquad z^*=24.
+\]
+三个资源约束均紧。
+\end{answerbox}
+
+\begin{answerbox}[二]
+松弛最优解含分数，不能直接作为整数规划解。由含分数右端项的最优表行构造
+\[
+\sum_j\{a_{ij}\}x_j\ge\{b_i\},
+\]
+加入割平面后用对偶单纯形法选择负右端项行为出基行，按比值规则恢复可行性。
+\end{answerbox}
+
+\begin{answerbox}[三]
+原问题：
+\[
+\max z=5x_A+4x_B,\quad
+\begin{cases}
+3x_A+2x_B\le24,\\
+2x_A+3x_B\le18,\\
+x_A,x_B\ge0.
+\end{cases}
+\]
+对偶：
+\[
+\min w=24y_1+18y_2,\quad
+\begin{cases}
+3y_1+2y_2\ge5,\\
+2y_1+3y_2\ge4,\\
+y_1,y_2\ge0.
+\end{cases}
+\]
+由互补松弛得
+\[
+y_1=\frac75,\qquad y_2=\frac25.
+\]
+资源 1 增加 1 单位，若最优基不变，最优值增加 \(7/5\)。
+\end{answerbox}
+
+\begin{answerbox}[四]
+问题平衡。一组最优方案为
+\[
+\begin{array}{c|cccc|c}
+\toprule
+&B_1&B_2&B_3&B_4&\text{产量}\\
+\midrule
+A_1&0&30&0&0&30\\
+A_2&20&0&5&15&40\\
+A_3&0&0&20&0&20\\
+\midrule
+\text{销量}&20&30&25&15&90\\
+\bottomrule
+\end{array}
+\]
+最小运费
+\[
+30\cdot4+20\cdot5+5\cdot7+15\cdot4+20\cdot6=435.
+\]
+\end{answerbox}
+
+\begin{answerbox}[五]
+设 \(x_1,x_2\) 为 \(P,Q\) 产量：
+\[
+\begin{aligned}
+\min\quad &P_1d_1^-+P_2d_2^+ + P_3d_3^-,\\
+8x_1+6x_2+d_1^- -d_1^+&=300,\\
+2x_1+x_2+d_2^- -d_2^+&=75,\\
+x_1+d_3^- -d_3^+&=20,\\
+2x_1+x_2&\le80,\\
+x_1+2x_2&\le90,\\
+x_1,x_2,d_i^-,d_i^+&\ge0.
+\end{aligned}
+\]
+\end{answerbox}
+
+\begin{answerbox}[六]
+设 \(x_{ij}=1\) 表示工人 \(i\) 执行任务 \(j\)，否则为 0：
+\[
+\min\sum_i\sum_jc_{ij}x_{ij},\quad
+\sum_jx_{ij}=1,\quad \sum_ix_{ij}=1,\quad x_{ij}\in\{0,1\}.
+\]
+最优指派为
+\[
+\text{甲}\to B,\qquad \text{乙}\to A,\qquad \text{丙}\to C,\qquad \text{丁}\to D,
+\]
+最小成本为 \(2+6+1+4=13\)。
+\end{answerbox}
+
+\end{document}

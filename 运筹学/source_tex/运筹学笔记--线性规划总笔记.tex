@@ -1,0 +1,3718 @@
+\documentclass[12pt,a4paper]{article}
+
+% 强制 XeLaTeX 编译
+\usepackage{iftex}
+\ifXeTeX
+\else
+  \errmessage{Please compile this document with XeLaTeX}
+\fi
+
+% 中文支持
+\usepackage[UTF8,scheme=plain,fontset=none]{ctex}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\setCJKmainfont{FandolSong-Regular}
+\setCJKsansfont{FandolHei-Regular}
+\setCJKmonofont{FandolFang-Regular}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{multicol}
+
+\geometry{left=2.2cm,right=2.2cm,top=2.2cm,bottom=2.2cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\definecolor{mainblue}{RGB}{28,78,128}
+\definecolor{lightblue}{RGB}{238,245,252}
+\definecolor{deepgreen}{RGB}{36,109,92}
+\definecolor{lightgreen}{RGB}{238,248,244}
+\definecolor{warmorange}{RGB}{191,98,4}
+\definecolor{lightorange}{RGB}{255,247,237}
+\definecolor{softgray}{RGB}{88,95,105}
+
+\tcbuselibrary{breakable,skins}
+\tcbset{
+  colback=white,
+  colframe=black,
+  arc=2mm,
+  boxrule=0.6pt
+}
+
+\newtcolorbox{keybox}[1][]{
+  breakable,
+  colback=lightblue,
+  colframe=mainblue,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+
+\newtcolorbox{warnbox}[1][]{
+  breakable,
+  colback=lightorange,
+  colframe=warmorange,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+
+\newtcolorbox{methodbox}[1][]{
+  breakable,
+  colback=lightgreen,
+  colframe=deepgreen,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{运筹学笔记}
+\fancyhead[R]{线性规划、目标规划与整数规划总笔记}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\titleformat{\section}{\Large\bfseries\color{mainblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{deepgreen}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{warmorange}}{\thesubsubsection}{0.8em}{}
+
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2.2em}
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+\title{线性规划、目标规划与整数规划总笔记}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+{\normalsize \color{softgray}整合“线性规划核心理论与单纯形法”“人工变量法、退化及应用建模”“对偶理论、灵敏度分析与对偶单纯形法”“运输问题”“目标规划”“整数规划、0-1规划与指派问题”等核心内容}
+\end{center}
+
+\begin{keybox}[内容结构]
+本讲义共分七大部分：
+\begin{enumerate}
+    \item 线性规划的基础理论、基可行解、最优性定理与单纯形法原理；
+    \item 人工变量法、大M法、两阶段法、退化循环，以及典型应用建模案例；
+    \item 对偶线性规划、经济解释、对偶单纯形法与灵敏度分析；
+    \item 运输问题的数学模型、表上作业法、产销不平衡运输与应用建模；
+    \item 目标规划的数学模型、图解法与单纯形法；
+    \item 整数规划的提出、线性规划松弛、分支定界法与割平面法；
+    \item 0-1型整数规划的常用建模技巧，以及指派问题与匈牙利法。
+\end{enumerate}
+\end{keybox}
+
+\tableofcontents
+\newpage
+
+\section{线性规划可行域的凸集性质}
+本部分为线性规划的基础理论，核心证明了线性规划可行域为凸集，并推导了有界凸集的核心表达性质，所有推导步骤均在会议中完整呈现。
+
+\begin{keybox}[本节抓手]
+这一部分要记住两个前置结论：
+\begin{enumerate}
+    \item 线性规划可行域是\textbf{凸集}；
+    \item 有界可行域内任一点都可以表示成\textbf{顶点的凸组合}。
+\end{enumerate}
+这两个结论共同为后面的“最优解在顶点上取得”提供理论基础。
+\end{keybox}
+
+\subsection{可行域凸集的严格证明}
+\subsubsection{前置定义明确}
+\begin{itemize}
+    \item 线性规划可行域：满足\textbf{两个核心约束}的所有解$\boldsymbol{x}$的集合
+    \begin{enumerate}
+        \item 等式约束：$\boldsymbol{Ax} = \boldsymbol{b}$
+        \item 非负约束：$\boldsymbol{x} \geq 0$（$\boldsymbol{x}$的所有分量均大于等于0）
+    \end{enumerate}
+    \item 凸集定义：对于集合内任意两个点，其凸组合仍属于该集合；凸组合表达式为 $\boldsymbol{x} = \alpha \boldsymbol{X_1} + (1-\alpha)\boldsymbol{X_2}$，其中 $\alpha \in [0,1]$。
+\end{itemize}
+
+\subsubsection{完整证明步骤}
+\begin{enumerate}
+    \item 设$\boldsymbol{X_1}$、$\boldsymbol{X_2}$是可行域内的任意两个点，因此天然满足：
+    $$\boldsymbol{AX_1} = \boldsymbol{b},\ \boldsymbol{X_1} \geq 0;\quad \boldsymbol{AX_2} = \boldsymbol{b},\ \boldsymbol{X_2} \geq 0$$
+    \item 构造两点的凸组合 $\boldsymbol{x} = \alpha \boldsymbol{X_1} + (1-\alpha)\boldsymbol{X_2}$，其中 $\alpha \in [0,1]$，因此 $\alpha \geq 0$，$1-\alpha \geq 0$。
+    \item 验证等式约束$\boldsymbol{Ax} = \boldsymbol{b}$：
+    \begin{align}
+        \boldsymbol{Ax} &= \boldsymbol{A}\left[\alpha \boldsymbol{X_1} + (1-\alpha)\boldsymbol{X_2}\right] \\
+        &= \alpha \boldsymbol{AX_1} + (1-\alpha)\boldsymbol{AX_2} \\
+        &= \alpha \boldsymbol{b} + (1-\alpha)\boldsymbol{b} \\
+        &= \boldsymbol{b}
+    \end{align}
+    完全满足等式约束条件。
+    \item 验证非负约束$\boldsymbol{x} \geq 0$：
+    因$\alpha \geq 0$、$1-\alpha \geq 0$，且$\boldsymbol{X_1} \geq 0$、$\boldsymbol{X_2} \geq 0$，因此$\alpha \boldsymbol{X_1} \geq 0$，$(1-\alpha)\boldsymbol{X_2} \geq 0$，两者相加后$\boldsymbol{x} \geq 0$，满足非负约束。
+    \item 最终结论：可行域内任意两点的凸组合仍属于可行域，因此\textbf{线性规划的可行域是凸集}。
+\end{enumerate}
+
+\subsection{有界凸集的顶点凸组合表示定理}
+\subsubsection{核心结论}
+若线性规划的可行域$D$是\textbf{有界凸集}，则$D$内的任意一个点，都可以由$D$的顶点的凸组合表示。
+
+\subsubsection{会议直观例证（三角形案例）}
+会议未做严格数学证明，通过二维三角形凸集做了几何层面的完整阐释，步骤如下：
+\begin{enumerate}
+    \item 设三角形凸集的三个顶点为$\boldsymbol{X_1}$、$\boldsymbol{X_2}$、$\boldsymbol{X_3}$，取集合内任意内点$\boldsymbol{x}$；
+    \item 从顶点$\boldsymbol{X_2}$向$\boldsymbol{x}$连线并延长，交对边$\boldsymbol{X_1X_3}$于点$\boldsymbol{X_1'}$，$\boldsymbol{X_1'}$可表示为凸组合：$\boldsymbol{X_1'} = \alpha' \boldsymbol{X_1} + (1-\alpha')\boldsymbol{X_3}$，其中$\alpha' \in [0,1]$；
+    \item 内点$\boldsymbol{x}$在$\boldsymbol{X_1'}$与$\boldsymbol{X_2}$的连线上，因此可表示为：$\boldsymbol{x} = \alpha'' \boldsymbol{X_1'} + (1-\alpha'')\boldsymbol{X_2}$，其中$\alpha'' \in [0,1]$；
+    \item 将$\boldsymbol{X_1'}$代入$\boldsymbol{x}$的表达式，可整理为$\boldsymbol{X_1}$、$\boldsymbol{X_2}$、$\boldsymbol{X_3}$的凸组合，且所有系数之和为1，完全满足凸组合的定义。
+\end{enumerate}
+
+\subsubsection{补充说明}
+该定理是后续“最优解必在顶点取得”的核心前置理论，会议明确该结论对任意维度的有界凸集均成立。
+
+\section{线性规划解的核心定义与基可行解充要条件}
+本部分明确了可行解、基解、基可行解的边界定义，推导了基可行解的充分必要条件，并详细讲解了退化情况的特殊处理。
+
+\begin{methodbox}[这部分的核心任务]
+从这里开始，课程把“几何上的顶点”转化为“代数上的基可行解”。后续单纯形法之所以能做表格迭代，本质上就是因为它在\textbf{不同基可行解之间移动}。
+\end{methodbox}
+
+\subsection{核心基础定义}
+会议明确了线性规划解的三层递进定义，边界清晰无歧义：
+\begin{enumerate}
+    \item \textbf{可行解}：同时满足两个核心约束的解，即(1) 所有分量$x_1,x_2,...,x_n \geq 0$（非负约束）；(2) 满足等式约束$\boldsymbol{Ax} = \boldsymbol{b}$。
+    \item \textbf{基解}：针对系数矩阵$\boldsymbol{A}$（秩为$m$），选取$m$个线性无关的列向量构成\textbf{基矩阵$\boldsymbol{B}$}，剩余$n-m$个列向量为\textbf{非基矩阵$\boldsymbol{N}$}；对应变量分为\textbf{基变量$\boldsymbol{X_B}$}（对应$\boldsymbol{B}$的列）、\textbf{非基变量$\boldsymbol{X_N}$}（对应$\boldsymbol{N}$的列）；令非基变量$\boldsymbol{X_N}=0$，求解$\boldsymbol{B} \boldsymbol{X_B} = \boldsymbol{b}$得到的$\boldsymbol{X_B}$，与$\boldsymbol{X_N}=0$共同构成的解即为基解。
+    \item \textbf{基可行解}：同时满足两个条件的解，(1) 是基解；(2) 是可行解（即基变量$\boldsymbol{X_B} \geq 0$，满足非负约束）。
+\end{enumerate}
+
+\subsection{基可行解的充分必要条件}
+会议核心推导结论：\textbf{线性规划的一个可行解是基可行解，当且仅当该解的正分量对应的系数列向量线性无关}。
+会议分必要性、充分性两部分完成完整推导，并补充了退化情况的特殊说明。
+
+\subsubsection{必要性证明（基可行解 → 正分量对应列向量线性无关）}
+\begin{enumerate}
+    \item 核心逻辑：基可行解的定义决定了基变量对应的系数列向量是线性无关的；
+    \item 常规情况（非退化）：基可行解有$m$个正分量，对应基矩阵$\boldsymbol{B}$的$m$个列向量，天然线性无关；
+    \item 退化情况补充：若出现退化（部分基变量取值为0），正分量的个数$r < m$，去掉取值为0的基变量对应的列向量后，剩余的正分量对应的列向量，是原线性无关组的子集，因此依然保持线性无关；
+    \item 最终结论：只要是基可行解，其正分量对应的系数列向量一定线性无关。
+\end{enumerate}
+
+\subsubsection{充分性证明（可行解的正分量对应列向量线性无关 → 该解是基可行解）}
+\begin{enumerate}
+    \item 前提设定：设可行解$\boldsymbol{x}$的前$k$个分量为正，对应列向量$\boldsymbol{P_1},\boldsymbol{P_2},...,\boldsymbol{P_k}$线性无关；
+    \item 秩的约束：系数矩阵$\boldsymbol{A}$的秩为$m$，因此$k \leq m$；
+    \item 分情况推导：
+    \begin{itemize}
+        \item 若$k=m$：这$k$个列向量直接构成$m$阶满秩基矩阵，对应解就是基可行解；
+        \item 若$k < m$：可从剩余的$n-k$个列向量中，选取$m-k$个与$\boldsymbol{P_1}~\boldsymbol{P_k}$线性无关的列向量，共同构成$m$阶满秩基矩阵；此时原解依然是该基矩阵对应的基可行解（补充的列向量对应变量取值为0，属于非基变量）；
+    \end{itemize}
+    \item 最终结论：只要可行解的正分量对应列向量线性无关，该解一定是基可行解。
+\end{enumerate}
+
+\subsubsection{退化情况的详细说明}
+会议专门针对退化情况做了细节补充，无任何遗漏：
+\begin{enumerate}
+    \item \textbf{退化定义}：基可行解中，非0分量的个数$r < m$，即部分基变量取值为0；
+    \item \textbf{退化的核心影响}：同一个数值上的解，可能对应多个不同的基矩阵。例如$r=m-1$时，可选取多个不同的列向量补全基矩阵，不同的基对应同一个解；
+    \item \textbf{潜在问题}：这种“一个解对应多个基”的退化情况，会给后续单纯形法的迭代带来循环风险，会议明确该问题的存在，但未展开讲解解决方案。
+\end{enumerate}
+
+\subsection{基可行解的快速判断方法}
+会议明确了实操层面的判断规则：
+\begin{itemize}
+    \item 针对一个已知的可行解，无需回溯基矩阵的构造，只需判断其正分量对应的系数列向量是否线性无关；
+    \item 若线性无关，即为基可行解；若线性相关，则不是基可行解。
+\end{itemize}
+
+\section{线性规划最优解核心定理}
+本部分是线性规划的核心理论支撑，会议通过反证法、逆否命题法完成了两个核心定理的完整推导，明确了最优解的存在位置与基可行解的核心价值。
+
+\begin{keybox}[两条最重要的理论结论]
+\begin{enumerate}
+    \item 若可行域有界，则最优解一定可在\textbf{顶点}上取得；
+    \item 可行域的顶点与\textbf{基可行解}一一对应。
+\end{enumerate}
+把这两句话连起来，就得到单纯形法的理论依据：\textbf{只需要在有限个基可行解之间搜索最优值。}
+\end{keybox}
+
+\subsection{定理1：有界可行域的最优解必在顶点取得}
+\subsubsection{定理内容}
+若线性规划的可行域有界，则该问题的最优解（最大值/最小值）一定可以在可行域的顶点上取得；若最优解不在顶点取得，也一定能找到一个顶点，其目标函数值与该最优解完全相等。
+
+\subsubsection{会议完整反证法证明（最大化问题为例）}
+\begin{enumerate}
+    \item \textbf{前提设定}：设可行域有界，共有$k$个顶点$\boldsymbol{X_1},\boldsymbol{X_2},...,\boldsymbol{X_k}$；假设存在一个非顶点的内点$\boldsymbol{X_0}$，取得了目标函数的最大值$z^*=\boldsymbol{C}\boldsymbol{X_0}$，即对于可行域内所有$\boldsymbol{x}$，都有$\boldsymbol{C}\boldsymbol{X_0} \geq \boldsymbol{C}\boldsymbol{x}$。
+    \item \textbf{引用前置结论}：有界凸集内任意点可由顶点凸组合表示，因此$\boldsymbol{X_0}$可表示为：
+    $$\boldsymbol{X_0} = \sum_{i=1}^k \mu_i \boldsymbol{X_i}$$
+    其中$\mu_i \geq 0$，且$\sum_{i=1}^k \mu_i = 1$。
+    \item \textbf{目标函数代入}：将$\boldsymbol{X_0}$代入目标函数，得：
+    $$\boldsymbol{C}\boldsymbol{X_0} = \boldsymbol{C} \cdot \sum_{i=1}^k \mu_i \boldsymbol{X_i} = \sum_{i=1}^k \mu_i \cdot \boldsymbol{C}\boldsymbol{X_i}$$
+    即假设的最优值，是所有顶点目标函数值的加权平均（凸组合）。
+    \item \textbf{极值推导}：设所有顶点中，目标函数最大值为$\boldsymbol{C}\boldsymbol{X_L}$，即对于所有$i$，$\boldsymbol{C}\boldsymbol{X_i} \leq \boldsymbol{C}\boldsymbol{X_L}$。因此：
+    $$\sum_{i=1}^k \mu_i \cdot \boldsymbol{C}\boldsymbol{X_i} \leq \sum_{i=1}^k \mu_i \cdot \boldsymbol{C}\boldsymbol{X_L} = \boldsymbol{C}\boldsymbol{X_L} \cdot \sum_{i=1}^k \mu_i = \boldsymbol{C}\boldsymbol{X_L}$$
+    \item \textbf{矛盾推导与结论}：根据假设，$\boldsymbol{C}\boldsymbol{X_0}$是最大值，因此$\boldsymbol{C}\boldsymbol{X_0} \geq \boldsymbol{C}\boldsymbol{X_L}$；结合上式可得$\boldsymbol{C}\boldsymbol{X_0} = \boldsymbol{C}\boldsymbol{X_L}$，即顶点$\boldsymbol{X_L}$的目标函数值与假设的最优内点$\boldsymbol{X_0}$相等。
+    \item \textbf{最小值拓展}：最小值的证明逻辑完全一致，仅需将不等式方向反转，即可证明最小值也必可在顶点取得。
+\end{enumerate}
+
+\subsection{定理2：基可行解与可行域顶点一一对应}
+\subsubsection{定理核心}
+线性规划中，一个可行解是基可行解，当且仅当它是可行域的顶点。
+会议采用\textbf{逆否命题等价证明}的思路，分两部分完成完整推导，规避了直接证明的复杂度。
+
+\subsubsection{第一部分：若一个可行解不是基可行解，则它一定不是顶点}
+\begin{enumerate}
+    \item \textbf{前提设定}：设$\boldsymbol{x}$是可行解，但不是基可行解；设$\boldsymbol{x}$的前$k$个分量为正，剩余分量为0。
+    \item \textbf{引用充要条件}：不是基可行解 → 正分量对应的列向量$\boldsymbol{P_1}~\boldsymbol{P_k}$线性相关。
+    \item \textbf{线性相关定义}：存在一组不全为0的数$\alpha_1,\alpha_2,...,\alpha_k$，使得：
+    $$\alpha_1 \boldsymbol{P_1} + \alpha_2 \boldsymbol{P_2} + ... + \alpha_k \boldsymbol{P_k} = 0$$
+    \item \textbf{构造两个新的可行解}：
+    \begin{itemize}
+        \item 原可行解满足$x_1 \boldsymbol{P_1} + x_2 \boldsymbol{P_2} + ... + x_k \boldsymbol{P_k} = \boldsymbol{b}$（$\boldsymbol{Ax}=\boldsymbol{b}$约束）；
+        \item 构造$\boldsymbol{X^{(1)}} = \boldsymbol{x} + \mu \cdot \boldsymbol{\alpha}$，$\boldsymbol{X^{(2)}} = \boldsymbol{x} - \mu \cdot \boldsymbol{\alpha}$，其中$\mu>0$且足够小，$\boldsymbol{\alpha}$是前$k$个分量为$\alpha_1~\alpha_k$、剩余为0的向量；
+        \item 等式约束验证：$\boldsymbol{A}\boldsymbol{X^{(1)}} = \boldsymbol{Ax} + \mu \cdot \boldsymbol{A}\boldsymbol{\alpha} = \boldsymbol{b} + \mu \cdot 0 = \boldsymbol{b}$，$\boldsymbol{A}\boldsymbol{X^{(2)}}$同理也等于$\boldsymbol{b}$，满足$\boldsymbol{Ax}=\boldsymbol{b}$；
+        \item 非负约束验证：$\mu$足够小时，$\boldsymbol{X^{(1)}}$和$\boldsymbol{X^{(2)}}$的所有分量均≥0，因此两者都是可行域内的可行解。
+    \end{itemize}
+    \item \textbf{凸组合验证}：$\boldsymbol{x} = \frac{1}{2}\boldsymbol{X^{(1)}} + \frac{1}{2}\boldsymbol{X^{(2)}}$，即$\boldsymbol{x}$是可行域内两个不同点的凸组合，因此$\boldsymbol{x}$不是顶点。
+\end{enumerate}
+
+\subsubsection{第二部分：若一个可行解不是顶点，则它一定不是基可行解}
+\begin{enumerate}
+    \item \textbf{前提设定}：设$\boldsymbol{x}$是可行解，但不是顶点，因此$\boldsymbol{x}$可表示为可行域内两个不同的可行解$\boldsymbol{X_1}$、$\boldsymbol{X_2}$的凸组合，即$\boldsymbol{x} = \alpha \boldsymbol{X_1} + (1-\alpha)\boldsymbol{X_2}$，$\alpha \in (0,1)$。
+    \item \textbf{分量约束推导}：$\boldsymbol{x}$的后$n-k$个分量为0，$\boldsymbol{X_1}$、$\boldsymbol{X_2}$的所有分量≥0，$\alpha>0$、$1-\alpha>0$，因此$\boldsymbol{X_1}$、$\boldsymbol{X_2}$的后$n-k$个分量也必须为0（否则相加后无法为0）。
+    \item \textbf{等式约束相减}：$\boldsymbol{X_1}$、$\boldsymbol{X_2}$均满足$\boldsymbol{Ax}=\boldsymbol{b}$，因此$\boldsymbol{A}(\boldsymbol{X_1} - \boldsymbol{X_2}) = 0$；代入分量特征，可得：
+    $$(x_{11}-x_{21})\boldsymbol{P_1} + (x_{12}-x_{22})\boldsymbol{P_2} + ... + (x_{1k}-x_{2k})\boldsymbol{P_k} = 0$$
+    \item \textbf{线性相关推导}：$\boldsymbol{X_1}≠\boldsymbol{X_2}$，因此$(x_{1i}-x_{2i})$不全为0，即存在不全为0的数，使得$\boldsymbol{P_1}~\boldsymbol{P_k}$的线性组合为0，因此$\boldsymbol{P_1}~\boldsymbol{P_k}$线性相关。
+    \item \textbf{结论}：根据基可行解的充要条件，正分量对应列向量线性相关 → $\boldsymbol{x}$不是基可行解。
+\end{enumerate}
+
+\subsubsection{最终核心结论}
+基可行解与可行域顶点完全一一对应，因此\textbf{寻找线性规划的最优解，等价于寻找所有基可行解中目标函数值最优的那个}，这也是单纯形法的核心设计依据。
+
+\section{单纯形法完整算法原理与全细节操作规则}
+会议后半段全程围绕单纯形法展开，从核心设计逻辑、迭代全流程、每一步的操作规则、特殊情况判定，均做了完整的代数推导与案例说明，无任何细节遗漏。
+
+\begin{methodbox}[算法总图]
+单纯形法可以压缩成一个循环：
+\[
+\text{初始基可行解}
+\rightarrow
+\text{最优性检验}
+\rightarrow
+\text{入基/出基}
+\rightarrow
+\text{新基可行解}
+\rightarrow
+\text{重复}
+\]
+所有表格计算，本质上都在服务这个闭环。
+\end{methodbox}
+
+\subsection{单纯形法的核心设计逻辑与整体迭代流程}
+\subsubsection{核心设计依据}
+\begin{enumerate}
+    \item 最优解必可在顶点（基可行解）取得；
+    \item 基可行解的数量是有限的；
+    \item 无需枚举所有基可行解，可从一个初始基可行解出发，通过迭代找到更优的基可行解，直至找到最优解，大幅降低计算量。
+\end{enumerate}
+
+\subsubsection{完整迭代流程（四步循环）}
+会议明确了单纯形法的标准迭代闭环，步骤如下：
+\begin{enumerate}
+    \item 寻找一个初始的基可行解；
+    \item 最优性检验：判断当前基可行解是否为最优解；
+    \item 若已是最优，终止迭代；若不是，选择一个非基变量入基，一个基变量出基，完成基变换；
+    \item 得到新的基可行解，返回步骤2，循环直至找到最优解。
+\end{enumerate}
+
+\subsubsection{补充说明}
+迭代过程中可同时识别\textbf{无可行解、无界解、无穷多最优解}三种特殊情况，无需额外计算。
+
+\subsection{步骤1：初始基可行解的寻找方法}
+会议详细讲解了三种适用场景不同的方法，以及对应的操作规则、注意事项，具体如下：
+
+\subsubsection{观察法（最直接、最常用方法）}
+\begin{itemize}
+    \item \textbf{适用场景}：约束条件为“≤”型的不等式约束，通过添加松弛变量转化为等式约束后，松弛变量对应的系数列向量恰好构成单位矩阵。
+    \item \textbf{操作步骤}：
+    \begin{enumerate}
+        \item 对每个“≤”约束，添加非负松弛变量，将不等式转化为$\boldsymbol{Ax} = \boldsymbol{b}$的等式约束，且保证右端项$\boldsymbol{b} \geq 0$；
+        \item 松弛变量对应的列向量是单位矩阵的列，天然线性无关，因此直接将松弛变量设为基变量，原始决策变量设为非基变量；
+        \item 令非基变量=0，基变量的取值直接等于对应$\boldsymbol{b}$的分量，天然满足≥0，因此直接得到初始基可行解。
+    \end{enumerate}
+    \item \textbf{会议案例说明}：生产计划案例中，添加松弛变量$X_3$、$X_4$、$X_5$后，其对应列构成单位阵；令$X_1=X_2=0$，得到$X_3=8$、$X_4=16$、$X_5=12$，对应初始基可行解$(0,0,8,16,12)$，目标函数值$z=0$。
+    \item \textbf{核心注意事项}：必须保证右端项$\boldsymbol{b} \geq 0$，否则基变量取值为负，不是可行解。
+\end{itemize}
+
+\subsubsection{初等行变换法}
+\begin{itemize}
+    \item \textbf{适用场景}：约束转化为等式后，不存在现成的单位矩阵，但可通过初等行变换构造出单位矩阵。
+    \item \textbf{操作方法}：对等式约束的增广矩阵$[\boldsymbol{A}|\boldsymbol{b}]$做初等行变换，构造出$m$阶单位矩阵，同时保证变换后的右端项$\boldsymbol{b}' \geq 0$；单位矩阵对应的变量即为基变量，令非基变量=0，得到初始基可行解。
+    \item \textbf{注意事项}：初等行变换不能改变约束的可行域，且必须保证变换后的$\boldsymbol{b}' \geq 0$，否则得到的不是可行解。
+\end{itemize}
+
+\subsubsection{人工构造法（通用兜底方法）}
+\begin{itemize}
+    \item \textbf{适用场景}：无法通过观察法、初等行变换得到单位矩阵的情况，如约束包含“≥”型、“=”型约束。
+    \item \textbf{具体方法}：会议提及了人工变量法、大M法、两阶段法，核心逻辑是：强行添加人工变量构造单位矩阵，得到初始基可行解；再通过迭代将人工变量从基变量中换出，若最终人工变量无法全部出基，则原问题无可行解。
+\end{itemize}
+
+\subsection{步骤2：最优性检验与检验数的核心原理}
+会议通过代数推导+矩阵推导两种方式，完整讲解了检验数的来源、计算方式、判断规则，是单纯形法的核心判断依据。
+
+\subsubsection{检验数的完整推导逻辑}
+\begin{itemize}
+    \item \textbf{核心思路}：将目标函数转化为\textbf{仅包含非基变量}的表达式，通过非基变量前的系数，判断该变量从0变为正数（入基）后，对目标函数值的影响。
+    \item \textbf{矩阵形式完整推导（会议核心内容）}：
+    \begin{enumerate}
+        \item 变量分块：将变量分为基变量$\boldsymbol{X_B}$、非基变量$\boldsymbol{X_N}$，对应系数矩阵分为基矩阵$\boldsymbol{B}$、非基矩阵$\boldsymbol{N}$，目标函数系数分为$\boldsymbol{C_B}$（基变量对应系数）、$\boldsymbol{C_N}$（非基变量对应系数）。
+        \item 约束条件变形：
+        \[
+        \boldsymbol{B} \boldsymbol{X_B} + \boldsymbol{N} \boldsymbol{X_N} = \boldsymbol{b}
+        \]
+        从而解出基变量表达式：
+        \[
+        \boldsymbol{X_B} = \boldsymbol{B}^{-1}\boldsymbol{b} - \boldsymbol{B}^{-1}\boldsymbol{N} \boldsymbol{X_N}.
+        \]
+        \item 目标函数代入变形：目标函数$z = \boldsymbol{C_B} \boldsymbol{X_B} + \boldsymbol{C_N} \boldsymbol{X_N}$，将$\boldsymbol{X_B}$代入，得：
+        \begin{align}
+            z &= \boldsymbol{C_B}(\boldsymbol{B}^{-1}\boldsymbol{b} - \boldsymbol{B}^{-1}\boldsymbol{N} \boldsymbol{X_N}) + \boldsymbol{C_N} \boldsymbol{X_N} \\
+            &= \boldsymbol{C_B} \boldsymbol{B}^{-1}\boldsymbol{b} + (\boldsymbol{C_N} - \boldsymbol{C_B} \boldsymbol{B}^{-1}\boldsymbol{N}) \boldsymbol{X_N}
+        \end{align}
+        \item 表达式拆解：
+        \begin{itemize}
+            \item 常数项$\boldsymbol{C_B} \boldsymbol{B}^{-1}\boldsymbol{b}$：当前基可行解对应的目标函数值（非基变量$\boldsymbol{X_N}=0$时，$z=\boldsymbol{C_B} \boldsymbol{B}^{-1}\boldsymbol{b}$）；
+            \item 系数项$\boldsymbol{\sigma_N} = \boldsymbol{C_N} - \boldsymbol{C_B} \boldsymbol{B}^{-1}\boldsymbol{N}$：非基变量$\boldsymbol{X_N}$对应的\textbf{检验数}，即目标函数表达式中，非基变量前的系数。
+        \end{itemize}
+    \end{enumerate}
+\end{itemize}
+
+\subsubsection{最优性判断规则}
+会议明确了最大化、最小化问题的不同判断标准，边界清晰：
+\begin{enumerate}
+    \item \textbf{最大化问题（Max z）}：
+    \begin{itemize}
+        \item 最优解判定：若所有非基变量的检验数$\sigma_j \leq 0$，说明任何非基变量入基，都不会使目标函数值增大，当前基可行解即为最优解。
+        \item 可改进判定：若存在非基变量的检验数$\sigma_j > 0$，说明该变量入基后，目标函数值会增大，当前解不是最优解，需要继续迭代。
+    \end{itemize}
+    \item \textbf{最小化问题（Min z）}：
+    \begin{itemize}
+        \item 最优解判定：若所有非基变量的检验数$\sigma_j \geq 0$，说明任何非基变量入基，都不会使目标函数值减小，当前基可行解即为最优解。
+        \item 可改进判定：若存在非基变量的检验数$\sigma_j < 0$，说明该变量入基后，目标函数值会减小，当前解不是最优解，需要继续迭代。
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{特殊情况的判定规则}
+会议专门讲解了检验数对应的三种特殊情况，覆盖了线性规划的所有解的类型：
+\begin{enumerate}
+    \item \textbf{无穷多最优解判定}：
+    \begin{itemize}
+        \item 判定条件：当前解已是最优解（满足最优性条件），且存在\textbf{至少一个非基变量的检验数$\sigma_j = 0$}；
+        \item 原理：$\sigma_j=0$说明该非基变量入基后，目标函数值不会发生变化，因此可通过基变换得到另一个基可行解（顶点），其目标函数值与当前最优解相等；两个最优顶点之间的凸组合，都是原问题的最优解。
+    \end{itemize}
+    \item \textbf{无界解判定}：
+    \begin{itemize}
+        \item 判定条件：针对最大化问题，存在非基变量的检验数$\sigma_j > 0$，且该变量对应的系数列向量$\boldsymbol{B}^{-1}\boldsymbol{P_j}$的所有元素均≤0；
+        \item 原理：$\sigma_j>0$说明该变量入基可使目标函数增大，而其对应系数列全≤0，说明该变量的取值可从0无限增大，不会导致任何基变量变为负数，因此目标函数值可无限增大，无有限最优解。
+    \end{itemize}
+    \item \textbf{无可行解判定}：
+    \begin{itemize}
+        \item 判定条件：通过人工变量法构造初始基可行解后，迭代至最优解时，基变量中仍存在非0的人工变量；
+        \item 原理：人工变量是虚拟变量，非0则说明原约束无法满足，原问题无可行解。
+    \end{itemize}
+\end{enumerate}
+
+\subsection{步骤3：基变换（入基变量、出基变量的选择规则）}
+会议明确了入基、出基的选择原则、操作步骤、背后逻辑与案例说明，是单纯形法迭代的核心操作。
+
+\subsubsection{入基变量的选择规则}
+\begin{itemize}
+    \item \textbf{核心目标}：选择能使目标函数值得到最大改善的非基变量入基。
+    \item \textbf{具体规则}：
+    \begin{itemize}
+        \item 最大化问题：在所有$\sigma_j > 0$的非基变量中，选择\textbf{检验数最大}的那个变量作为入基变量（贪婪原则，直观上可使目标函数提升最多）；
+        \item 最小化问题：在所有$\sigma_j < 0$的非基变量中，选择\textbf{检验数最小（最负）}的那个变量作为入基变量。
+    \end{itemize}
+    \item \textbf{补充说明}：若有多个变量满足条件，可任选其一，不影响最终最优解的结果，仅可能影响迭代次数。
+\end{itemize}
+
+\subsubsection{出基变量的选择规则（theta规则/最小比值规则）}
+\begin{itemize}
+    \item \textbf{核心目标}：保证基变换后，新的基变量全部$\geq 0$，即新的解仍是基可行解。
+    \item \textbf{前提设定}：设入基变量为$x_k$，其对应的系数列向量为$\boldsymbol{P_k}$，变换后基变量的表达式为$\boldsymbol{X_B} = \boldsymbol{B}^{-1}\boldsymbol{b} - \boldsymbol{B}^{-1}\boldsymbol{P_k} \cdot x_k$。
+    \item \textbf{操作步骤}：
+    \begin{enumerate}
+        \item 对$\boldsymbol{B}^{-1}\boldsymbol{P_k}$中所有\textbf{大于0}的元素，计算比值$\theta_i = \frac{(\boldsymbol{B}^{-1}\boldsymbol{b})_i}{(\boldsymbol{B}^{-1}\boldsymbol{P_k})_i}$；
+        \item 选择\textbf{最小的$\theta_i$}对应的基变量作为出基变量；
+        \item 若$\boldsymbol{B}^{-1}\boldsymbol{P_k}$中所有元素均$\leq 0$，对应无界解的情况，无需选择出基变量。
+    \end{enumerate}
+    \item \textbf{会议案例说明}：入基变量为$X_2$，对应系数列中，$X_3$行的比值为$8/2=4$，$X_5$行的比值为$12/4=3$；选择最小的3对应的$X_5$出基，保证新的基变量$X_2=3$，$X_3=2$，$X_4=16$，全部$\geq 0$；若选择$X_3$出基，会导致$X_5=-4$，违反非负约束。
+    \item \textbf{核心注意事项}：仅对$\boldsymbol{B}^{-1}\boldsymbol{P_k}$中大于0的元素计算比值，小于等于0的元素不参与计算——这些元素对应的基变量，会随着$x_k$的增大而增大，不会变为负数，无约束作用。
+\end{itemize}
+
+\subsection{步骤4：单纯形表的构造与迭代运算（补充细节）}
+\subsubsection{单纯形表核心结构}
+\begin{table}[h]
+    \centering
+    \begin{tabular}{c c c c c}
+        \toprule
+        基变量 & $c_B$（基变量目标系数） & $b$（资源向量） & 决策变量 $x_1, x_2, ..., x_n$ & $\theta$ 值 \\
+        \midrule
+        $x_{B1}$ & $c_{B1}$ & $b_1$ & $a_{11}, a_{12}, ..., a_{1n}$ & $\theta_1$ \\
+        $x_{B2}$ & $c_{B2}$ & $b_2$ & $a_{21}, a_{22}, ..., a_{2n}$ & $\theta_2$ \\
+        ... & ... & ... & ... & ... \\
+        $z$（目标值） & - & $z_0$（当前目标值） & $\sigma_1, \sigma_2, ..., \sigma_n$（检验数） & - \\
+        \bottomrule
+    \end{tabular}
+    \caption{单纯形表标准结构}
+    \label{tab:simplex_table}
+\end{table}
+
+\subsubsection{单纯形表迭代（旋转运算）}
+\begin{enumerate}
+    \item 确定入基、出基变量，找到主元素（入基列与出基行的交叉元素）；
+    \item 对主元素所在行做归一化处理（主元素变为1）；
+    \item 通过高斯消元法，将主元素所在列的其他元素消为0（使该列成为单位向量）；
+    \item 同步更新 $b$ 列、检验数行和 $\theta$ 值，完成一次迭代。
+\end{enumerate}
+
+\subsubsection{迭代终止条件}
+\begin{enumerate}
+    \item \textbf{迭代操作}：确定入基、出基变量后，通过初等行变换（高斯消元），将入基变量对应的列向量变换为单位向量，出基变量对应的列向量变换为非单位向量，得到新的基矩阵、新的基可行解。
+    \item \textbf{终止条件}：满足以下任一条件即可终止迭代：
+    \begin{itemize}
+        \item 满足最优性判定条件，得到有限最优解；
+        \item 满足无界解判定条件，判定问题无有限最优解；
+        \item 初始基可行解构造时，人工变量无法全部出基，判定原问题无可行解。
+    \end{itemize}
+    \item \textbf{收敛性说明}：由于基可行解的数量是有限的，且非退化情况下，每次迭代目标函数值都会严格改善，因此单纯形法一定会在有限步迭代内终止，不会无限循环。
+\end{enumerate}
+
+\section{会议补充说明与注意事项}
+\begin{warnbox}[这一部分适合考前回看]
+这里总结的是老师在主线推导之外反复提醒的内容，尤其包括：线性代数基础的重要性、退化的潜在风险，以及人工变量法是为下一讲做铺垫。
+\end{warnbox}
+
+\begin{enumerate}
+    \item 线性代数基础的作用：会议明确，线性规划的核心理论基于线性代数的秩、线性无关、矩阵求逆、初等行变换等知识，学过线性代数可更深入理解原理，未学过也可通过单纯形表完成算法操作。
+    \item 退化问题的潜在风险：退化情况下，同一个解对应多个基，可能导致单纯形法迭代出现循环（基变换后解不变，无法向最优解推进），会议明确该问题的存在，后续会讲解对应解决方法。
+    \item 算法灵活性：入基变量的选择不强制使用贪婪原则，只要选择检验数符合改进方向的变量，均可完成迭代，最终收敛到最优解。
+    \item 待解决问题补充：初始基可行解的人工构造法（大M法、两阶段法）未完全展开，后续将重点研讨该方法的具体操作步骤，解决“≥”型、“=”型约束下初始基可行解的构造问题。
+    \item 后续任务：全体参会人员需选取典型例题，按“初始基可行解→最优性检验→入基出基选择→单纯形表迭代”全步骤计算，观察目标函数值变化规律，理解换元规则的底层逻辑。
+\end{enumerate}
+
+\clearpage
+\begin{center}
+{\zihao{3}\bfseries \color{mainblue}第二部分：人工变量法、退化与应用建模}
+
+\vspace{0.4em}
+{\normalsize \color{softgray}从“如何启动单纯形法”过渡到“如何处理特殊情形与实际建模”}
+\end{center}
+
+\begin{keybox}[第二部分导读]
+这一部分解决三个实际问题：
+\begin{enumerate}
+    \item 没有初始基可行解时，怎样用\textbf{人工变量法}让单纯形法启动；
+    \item 出现退化时，如何理解\textbf{循环风险}及其处理；
+    \item 如何把线性规划用于\textbf{下料、广告、现金流}等真实决策问题。
+\end{enumerate}
+\end{keybox}
+
+\section{人工变量法的引入背景}
+
+\subsection{为什么单纯形法会遇到“起步困难”}
+单纯形法的计算前提，是\textbf{先有一个初始基可行解}。上节课中，很多问题经过标准化后，只要加入松弛变量，就能直接从单位矩阵读出初始基可行解；但这一节课讨论的是更一般的情形：
+\begin{itemize}
+    \item 约束中出现“$\geq$”型条件时，加入的是\textbf{剩余变量}，不能直接形成单位阵；
+    \item 约束中出现“$=$”型条件时，往往根本\textbf{没有松弛变量可加}；
+    \item 即使都化成等式，系数矩阵$A$中也\textbf{未必含有$m$阶单位子矩阵}，从而无法直接挑出一组基变量。
+\end{itemize}
+
+\begin{warnbox}[课堂重点]
+人工变量法不是为了改变原问题的最优解，而是为了\textbf{先人为构造出一个可计算的初始基可行解}，然后再通过算法把这些人工加进去的变量“赶出模型”。
+\end{warnbox}
+
+\subsection{典型例题：标准型中不包含单位矩阵}
+课件中的例题为
+\[
+\begin{aligned}
+\min z=&-3x_1+x_2+x_3\\
+\text{s.t. }&
+\begin{cases}
+x_1-2x_2+x_3\le 11,\\
+-4x_1+x_2+x_3\ge 3,\\
+-2x_1+x_3=1,\\
+x_1,x_2,x_3\ge 0.
+\end{cases}
+\end{aligned}
+\]
+
+若按单纯形法常用的极大化形式改写，并将不等式化为等式，可写成
+\[
+\begin{aligned}
+\max z'=&3x_1-x_2-x_3\\
+\text{s.t. }&
+\begin{cases}
+x_1-2x_2+x_3+x_4=11,\\
+-4x_1+x_2+x_3-x_5=3,\\
+-2x_1+x_3=1,\\
+x_i\ge 0,\quad i=1,2,\dots,5.
+\end{cases}
+\end{aligned}
+\]
+
+此时系数矩阵为
+\[
+A=
+\begin{bmatrix}
+1&-2&1&1&0\\
+-4&1&1&0&-1\\
+-2&0&1&0&0
+\end{bmatrix}.
+\]
+该矩阵中没有现成的三阶单位子矩阵，因此\textbf{不能通过观察法直接得到初始基可行解}。
+
+\section{大M法}
+
+\subsection{大M法的基本思想}
+为了解决“没有初始基可行解”的问题，可以在缺少基列的约束中加入人工变量。对上述例题，给第二、第三个约束分别加入人工变量$x_6,x_7$，得
+\[
+\begin{aligned}
+\max \hat z=&3x_1-x_2-x_3-Mx_6-Mx_7\\
+\text{s.t. }&
+\begin{cases}
+x_1-2x_2+x_3+x_4=11,\\
+-4x_1+x_2+x_3-x_5+x_6=3,\\
+-2x_1+x_3+x_7=1,\\
+x_i\ge 0,\quad i=1,2,\dots,7.
+\end{cases}
+\end{aligned}
+\]
+其中$M$是一个\textbf{充分大的正数}。
+
+\subsection{为什么目标函数里要加M惩罚项}
+引入人工变量后，新问题的可行域一般\textbf{比原问题大}，因为任何含有人工变量的点在新模型里可能可行，但在原模型里并不是真正允许的解。为了让最优解自动排斥人工变量，需要在目标函数中加入很大的罚项：
+\begin{itemize}
+    \item 对\textbf{极大化}问题，要写成$-Mx_a$，使人工变量一旦取正值就严重拉低目标函数值；
+    \item 对\textbf{极小化}问题，要写成$+Mx_a$，使人工变量一旦取正值就严重增大目标函数值。
+\end{itemize}
+
+\begin{keybox}[大$M$法的本质]
+大$M$法的逻辑是：\textbf{先允许人工变量存在，以便得到起始基；再通过极大的惩罚系数，迫使人工变量在最优时等于0。}
+\end{keybox}
+
+\subsection{初始基可行解如何构造}
+加入$x_6,x_7$以后，列向量$(P_4,P_6,P_7)$恰好构成单位阵，因此可取
+\[
+x_4,x_6,x_7
+\]
+为初始基变量，令其余非基变量$x_1,x_2,x_3,x_5=0$，得到初始基可行解
+\[
+X^{(0)}=(0,0,0,11,0,3,1)^T.
+\]
+此时单纯形法就可以正常启动。
+
+\subsection{大M法的运算结论}
+课件中按单纯形法迭代后得到：
+\[
+X^*=(4,1,9,0,0,0,0)^T.
+\]
+对应人工变量$x_6=x_7=0$，说明该解确实属于原问题可行域。变换后的极大化问题目标函数值为
+\[
+\hat z^*=2,
+\]
+故原极小化问题的最优值为
+\[
+z^*=-2.
+\]
+
+\begin{methodbox}[老师反复强调的结论]
+\begin{enumerate}
+    \item 只要人工变量\textbf{仍然大于0}，就说明当前点还不是原问题真正可行的解。
+    \item 一旦人工变量\textbf{全部被换出且取0}，后续计算中它们通常\textbf{不再需要参与}。
+    \item 判断检验数符号时，$M$虽不是具体数值，但可以看成“\textbf{足够大到足以决定符号}”。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{大M法的一般步骤}
+\begin{enumerate}
+    \item 将原问题化为标准型，且尽量使右端项$b_i\ge 0$。
+    \item 对每一个\textbf{无法直接构成基列}的约束方程加入人工变量。
+    \item 以所有人工变量为基变量，构造出单位矩阵，从而得到初始基可行解。
+    \item 在目标函数中加入大罚项：
+    \[
+    \max z \Rightarrow \max\left(z-M\sum a_i\right),\qquad
+    \min z \Rightarrow \min\left(z+M\sum a_i\right).
+    \]
+    \item 按普通单纯形法迭代。
+    \item 若最终所有人工变量都为0，则得到原问题最优解；若仍有人工变量为正，则原问题\textbf{无可行解}。
+\end{enumerate}
+
+\section{两阶段法}
+
+\subsection{为什么还要学习两阶段法}
+大$M$法的思想直接、计算方便，但它把一个“无穷大的正数”硬塞进目标函数，理论上清楚，实际计算中容易带来符号判断与数值处理的麻烦。因此课件进一步介绍了\textbf{两阶段法}。
+
+\subsection{两阶段法的核心思想}
+两阶段法把问题拆成两个目标不同的阶段：
+\begin{enumerate}
+    \item \textbf{第一阶段}：不管原目标函数是什么，先只关注“能否把所有人工变量消掉”；
+    \item \textbf{第二阶段}：如果第一阶段成功把人工变量全部降为0，再回到原目标函数继续求最优解。
+\end{enumerate}
+
+第一阶段通常构造目标函数
+\[
+\min \omega=\sum a_i,
+\]
+其中$a_i$表示所有人工变量。其意义非常清楚：\textbf{尽可能让人工变量总和最小}。
+
+\subsection{第一阶段的判定规则}
+\begin{itemize}
+    \item 若第一阶段最优值
+    \[
+    \omega^*=0,
+    \]
+    则说明存在一组解使所有人工变量都为0，原问题\textbf{存在基可行解}，可以进入第二阶段；
+    \item 若第一阶段最优值
+    \[
+    \omega^*>0,
+    \]
+    则无论如何都不能把人工变量全部消掉，原问题\textbf{无可行解}。
+\end{itemize}
+
+\begin{warnbox}[易错点]
+“第一阶段最优值为0”表示原问题可行，但\textbf{不等于原问题已经最优}。此时只是找到了一个可以继续做单纯形法的\textbf{起点}。
+\end{warnbox}
+
+\subsection{例题中的两阶段法结果}
+课件用与大$M$法相同的例题做演示：
+\begin{itemize}
+    \item 第一阶段最优值为
+    \[
+    \omega^*=0,
+    \]
+    得到
+    \[
+    X=(0,1,1,12,0,0,0)^T.
+    \]
+    因为$x_6=x_7=0$，所以
+    \[
+    (0,1,1,12,0)^T
+    \]
+    是原问题的一个基可行解；
+    \item 第二阶段去掉人工变量部分，恢复原目标函数继续迭代，最终得到
+    \[
+    X^*=(4,1,9)^T,\qquad z^*=-2.
+    \]
+\end{itemize}
+
+\subsection{两阶段法的一般步骤}
+\begin{enumerate}
+    \item 将原问题化为标准型，对缺少基列的约束加入人工变量；
+    \item 构造第一阶段目标函数$\min \omega=\sum a_i$；
+    \item 用单纯形法求第一阶段最优解；
+    \item 若$\omega^*>0$，停止并判定原问题无可行解；
+    \item 若$\omega^*=0$，删去人工变量列，恢复原目标函数；
+    \item 以第一阶段结束时得到的基可行解为起点，继续做第二阶段单纯形迭代；
+    \item 得到原问题最优解。
+\end{enumerate}
+
+\subsection{大M法与两阶段法的比较}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}lYY}
+\toprule
+比较项目 & 大$M$法 & 两阶段法 \\
+\midrule
+基本思路 & 在原目标函数中直接加入大罚项 & 先判可行，再求最优 \\
+目标函数处理 & 含有$M$这样的超大系数 & 第一阶段与第二阶段分开处理 \\
+优点 & 形式直接，和单纯形法衔接紧 & 逻辑清楚，可行性判断明确 \\
+注意点 & 容易出现“大$M$符号判断”问题 & 需要做两次目标函数处理 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{退化、循环与防止循环的方法}
+
+\subsection{退化的定义}
+设一个基本可行解$X$有$m$个基变量。
+\begin{itemize}
+    \item 若所有基变量都\textbf{严格大于0}，则称该基本可行解为\textbf{非退化}；
+    \item 若至少有一个基变量等于0，则称该基本可行解为\textbf{退化}。
+\end{itemize}
+
+\subsection{退化与“基”的关系}
+课件对这一点讲得很清楚：
+\begin{itemize}
+    \item 一个\textbf{可行基}一定对应一个\textbf{基本可行解}；
+    \item 若一个基本可行解是\textbf{非退化}的，则它只对应\textbf{唯一}的可行基；
+    \item 若一个基本可行解是\textbf{退化}的，则它可能由\textbf{不止一个}可行基得到。
+\end{itemize}
+
+于是，对一个线性规划问题：
+\begin{itemize}
+    \item 若所有基本可行解都非退化，则称该问题为\textbf{非退化问题}；
+    \item 若存在退化的基本可行解，则称该问题为\textbf{退化问题}。
+\end{itemize}
+
+\subsection{退化在单纯形法中是怎么出现的}
+在单纯形法的换基过程中，需要用\textbf{最小比值规则}（$\theta$规则）来确定谁出基。若存在两个及以上相同的最小比值，就会出现：
+\begin{itemize}
+    \item 选中的出基变量在下一轮中变成0；
+    \item 新得到的基本可行解与旧顶点数值上\textbf{可能没有变化}；
+    \item 于是产生\textbf{退化迭代}。
+\end{itemize}
+
+\begin{warnbox}[课堂重点]
+退化并不等于算错，也不一定会导致循环；但退化会使\textbf{目标函数值可能暂时不变}，并且在特殊情况下可能反复回到之前的基，从而造成\textbf{循环}。
+\end{warnbox}
+
+\subsection{循环现象}
+当退化出现时，可能经过若干次迭代后，基从
+\[
+B_1,B_2,\dots
+\]
+又回到$B_1$，这就叫做\textbf{循环}。一旦进入循环，单纯形法就会无限重复下去，无法到达最优解。
+
+\subsection{勃兰特规则（Bland Rule）}
+为了防止循环，课件介绍了勃兰特规则。对于极大化问题：
+\begin{enumerate}
+    \item 在所有满足
+    \[
+    \lambda_j=c_j-z_j>0
+    \]
+    的非基变量中，选\textbf{下标最小}者作为换入变量；
+    \item 若按$\theta$规则得到多个相同的最小比值，则在候选出基变量中选\textbf{下标最小}者作为换出变量。
+\end{enumerate}
+
+\begin{keybox}[结论]
+按勃兰特规则进行单纯形计算，\textbf{一定可以避免循环}。
+\end{keybox}
+
+\section{线性规划的应用建模}
+
+\subsection{应用题的一般建模套路}
+本节后半部分通过多个实际案例说明：线性规划不仅能解抽象表格题，更重要的是能把现实决策转化为数学模型。建模顺序一般是：
+\begin{enumerate}
+    \item 明确\textbf{决策变量}；
+    \item 写出\textbf{目标函数}；
+    \item 根据资源、需求、平衡、政策要求写出\textbf{约束条件}；
+    \item 补上\textbf{非负约束}，必要时再考虑整数性。
+\end{enumerate}
+
+\begin{methodbox}[本节应用题的共同特点]
+\begin{itemize}
+    \item 下料问题的约束是“\textbf{满足件数需求}”；
+    \item 广告问题的约束是“\textbf{满足效果下限}”；
+    \item 现金流问题的约束是“\textbf{逐月资金平衡}”。
+\end{itemize}
+\end{methodbox}
+
+\subsection{例2-11：合理利用线材（下料优化）}
+
+\subsubsection{问题背景}
+现要做$100$套钢架，每套需要长度分别为$2.9\text{m}$、$2.1\text{m}$、$1.5\text{m}$的元钢各一根。原材料每根长度为$7.4\text{m}$，问如何下料可使原材料最省。
+
+最直接的做法，是每根原料切出$2.9,2.1,1.5$各一根，刚好做一套，剩余$0.9\text{m}$。做$100$套需要$100$根原料，共产生$90\text{m}$料头。显然还有优化空间。
+
+\subsubsection{套裁方案}
+根据课件给出的套裁思路，可将常用方案整理为：
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+方案 & $2.9$m & $2.1$m & $1.5$m & 总长 & 料头 & 记号 \\
+\midrule
+I   & 1 & 0 & 3 & 7.4 & 0   & $x_1$ \\
+II  & 2 & 0 & 1 & 7.3 & 0.1 & $x_2$ \\
+III & 0 & 2 & 2 & 7.2 & 0.2 & $x_3$ \\
+IV  & 1 & 2 & 0 & 7.1 & 0.3 & $x_4$ \\
+V   & 0 & 1 & 3 & 6.6 & 0.8 & $x_5$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{决策变量}
+设$x_j$表示按第$j$种方案下料的原材料根数，$j=1,2,3,4,5$。
+
+\subsubsection{模型建立}
+若以总料头最少为目标，则可建立模型
+\[
+\min w=0x_1+0.1x_2+0.2x_3+0.3x_4+0.8x_5
+\]
+\[
+\text{s.t. }
+\begin{cases}
+x_1+2x_2+x_4=100,\\
+2x_3+2x_4+x_5=100,\\
+3x_1+x_2+2x_3+3x_5=100,\\
+x_j\ge 0,\quad j=1,2,3,4,5.
+\end{cases}
+\]
+
+上面三条等式约束分别对应三种长度元钢的需求数量必须恰好为$100$。
+
+\subsubsection{求解结果与解释}
+课件给出的一组最优下料方案为
+\[
+x_1=30,\quad x_2=10,\quad x_4=50,\quad x_3=x_5=0.
+\]
+即：
+\begin{itemize}
+    \item 按方案I下料$30$根；
+    \item 按方案II下料$10$根；
+    \item 按方案IV下料$50$根。
+\end{itemize}
+
+总共需要原材料
+\[
+30+10+50=90\text{ 根},
+\]
+比最朴素的$100$根少了$10$根。由于每根原料长度固定为$7.4\text{m}$，这等价于显著减少总浪费。
+
+\begin{keybox}[重要结论]
+该问题存在\textbf{多重最优解}。例如连续型线性规划求解还可以得到其他最优组合，但并不一定都满足整数条件。因此若题目严格要求“根数必须是整数”，应进一步建立\textbf{整数规划模型}。
+\end{keybox}
+
+\subsection{例2-14：广告组合}
+
+\subsubsection{问题背景}
+某企业要推广三种产品，投放渠道有电视广告和印刷媒体广告两种。要求达到以下最低推广目标：
+\begin{itemize}
+    \item 喷雾去污剂市场份额至少增加$4\%$；
+    \item 液体洗涤剂市场份额至少达到$16\%$；
+    \item 洗衣粉市场份额至少增加$5\%$。
+\end{itemize}
+
+\subsubsection{决策变量}
+设
+\[
+x_1=\text{电视广告投放量},\qquad
+x_2=\text{印刷媒体广告投放量}.
+\]
+
+\subsubsection{模型建立}
+课件给出的模型为
+\[
+\min w=150x_1+180x_2
+\]
+\[
+\text{s.t. }
+\begin{cases}
+x_2\ge 4,\\
+3x_1+2x_2\ge 16,\\
+-x_1+4x_2\ge 5,\\
+x_1,x_2\ge 0.
+\end{cases}
+\]
+
+\subsubsection{最优解}
+由约束结构可知，为压低成本，最优点会落在可行域左下边界。联立
+\[
+x_2=4,\qquad 3x_1+2x_2=16
+\]
+得
+\[
+x_1=\frac{8}{3},\qquad x_2=4.
+\]
+此时第三个约束
+\[
+-x_1+4x_2=-\frac{8}{3}+16=\frac{40}{3}>5
+\]
+也成立，因此最优方案为
+\[
+\left(x_1,x_2\right)=\left(\frac{8}{3},4\right),
+\]
+最小总成本为
+\[
+w^*=150\cdot \frac{8}{3}+180\cdot 4=1120.
+\]
+
+\subsubsection{建模理解}
+该问题的本质是：\textbf{在满足宣传效果下限的前提下，使广告支出最小}。因此它属于典型的“\textbf{满足型约束 + 成本最小化}”模型。
+
+\subsection{例2-17：现金流管理}
+
+\subsubsection{问题背景}
+某工厂全年每月现金流不均衡。已知：
+\begin{itemize}
+    \item 年初持有现金$5$万元；
+    \item 可进行一年期长期借款，月末支付月息$1\%$，年末还本付最后一期利息；
+    \item 可进行一个月短期借款，月利率$1.4\%$；
+    \item 可进行一个月短期存款，月利率$0.4\%$。
+\end{itemize}
+
+目标是：\textbf{安排全年存贷款操作，使12月底最终现金最大}。
+
+\subsubsection{决策变量}
+\[
+x=\text{一年期长期借款金额},
+\]
+\[
+y_i=\text{第}i\text{月初的短期借款金额},\qquad i=1,2,\dots,12,
+\]
+\[
+s_i=\text{第}i\text{月初的短期存款金额},\qquad i=1,2,\dots,12.
+\]
+
+\subsubsection{目标函数}
+课件给出的目标函数是
+\[
+\max z=45+1.004s_{12}-1.014y_{12}-1.01x.
+\]
+其中：
+\begin{itemize}
+    \item $45$表示12月经营现金流入带来的期末可得资金；
+    \item $1.004s_{12}$表示12月初存入的短期存款到月末本息和；
+    \item $1.014y_{12}$表示12月短期借款到月底需归还的本息；
+    \item $1.01x$表示一年期长期借款在年末需要偿还的本息。
+\end{itemize}
+
+\subsubsection{逐月资金平衡约束}
+按照“每个月末应留足下月支出需要，现金多余时可存入银行”的管理理念，约束条件写成：
+\[
+\begin{cases}
+5+x+y_1-s_1=8,\\
+-0.01x-1.014y_1+1.004s_1+y_2-s_2=7,\\
+-0.01x-1.014y_2+1.004s_2+y_3-s_3=12,\\
+-0.01x-1.014y_3+1.004s_3+y_4-s_4=4,\\
+-0.01x-1.014y_4+1.004s_4+y_5-s_5=1,\\
+-0.01x-1.014y_5+1.004s_5+y_6-s_6=0,\\
+4-0.01x-1.014y_6+1.004s_6+y_7-s_7=0,\\
+10-0.01x-1.014y_7+1.004s_7+y_8-s_8=5,\\
+-0.01x-1.014y_8+1.004s_8+y_9-s_9=4,\\
+-0.01x-1.014y_9+1.004s_9+y_{10}-s_{10}=10,\\
+-0.01x-1.014y_{10}+1.004s_{10}+y_{11}-s_{11}=0,\\
+10-0.01x-1.014y_{11}+1.004s_{11}+y_{12}-s_{12}=0,\\
+x\ge 0,\quad y_i\ge 0,\quad s_i\ge 0,\quad i=1,2,\dots,12.
+\end{cases}
+\]
+
+\subsubsection{模型结果}
+按上述模型求解，可得到一组最优决策近似值：
+\[
+x\approx 23.9101.
+\]
+
+各月短期借款、短期存款安排如下（单位：万元）：
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+月份 & $y_i$ 短借 & $s_i$ 短存 & 说明 \\
+\midrule
+1 & 0      & 20.9101 & 年初先借长期款，再把多余资金存出 \\
+2 & 0      & 13.7546 & 继续利用闲置现金短存 \\
+3 & 0      & 1.5705  & 仍有少量可存资金 \\
+4 & 2.6623 & 0       & 出现资金缺口，开始短借 \\
+5 & 3.9386 & 0       & 延续短借 \\
+6 & 4.2329 & 0       & 延续短借 \\
+7 & 0.5313 & 0       & 有回款，短借规模下降 \\
+8 & 0      & 4.2222  & 回款较多，改为短存 \\
+9 & 0      & 0       & 基本平衡 \\
+10 & 10.2391 & 0     & 大额资金需求，短借明显增加 \\
+11 & 10.6215 & 0     & 继续短借 \\
+12 & 1.0094 & 0      & 年末小额短借 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+最终12月底最大现金约为
+\[
+z^*\approx 19.8273\text{ 万元}.
+\]
+
+\subsubsection{本题的管理学含义}
+\begin{itemize}
+    \item 长期借款承担“\textbf{年度底盘资金}”作用；
+    \item 短期借款负责弥补个别月份的临时缺口；
+    \item 短期存款负责利用暂时闲置的现金，提高资金使用效率；
+    \item 逐月平衡方程是本题的核心，体现了\textbf{时间顺序}和\textbf{资金滚动传递}。
+\end{itemize}
+
+\section{习题型结论：从单纯形表判断解的性质}
+
+课件最后给了一个“只看单纯形表判断结论”的习题例子，核心不是重新计算，而是训练\textbf{直接从检验数与比值规则判断解的性质}。
+
+\subsection{唯一最优解的判据}
+对极大化问题，若当前基本解可行，且所有非基变量对应检验数都满足
+\[
+c_j-z_j<0,
+\]
+则当前解为最优解；若这些检验数还都\textbf{严格小于0}，则最优解通常是\textbf{唯一}的。
+
+\subsection{无穷多最优解的判据}
+若当前基本解已经最优，即所有检验数都不大于0，但又存在某个非基变量满足
+\[
+c_j-z_j=0,
+\]
+则说明沿着相应边继续移动而目标函数值不变，因此存在\textbf{无穷多最优解}。
+
+\subsection{无界解的判据}
+若存在某个非基变量满足“进入基后可以改进目标函数”的检验数条件，但它所在列在约束中\textbf{没有正元素可供做最小比值检验}，则该问题为\textbf{无界解}。
+
+\subsection{下一步换入、换出的判断}
+若当前解非最优，则：
+\begin{enumerate}
+    \item 先用检验数规则找换入变量；
+    \item 再用最小比值规则确定换出变量；
+    \item 若出现最小比值并列，则退化风险出现，应特别留意是否需要使用勃兰特规则。
+\end{enumerate}
+
+\section{对偶线性规划问题的提出与构造}
+
+本节把“如何安排生产方案”的原问题，转换为“如何给资源定价”的对偶问题。它不仅是另一套等价的优化模型，更是后续理解最优值相等、互补松弛、影子价格和灵敏度分析的理论基础。
+
+\begin{keybox}[本节抓手]
+这一部分最关键的是记住下面四件事：
+\begin{enumerate}
+    \item 标准型原问题 $\max\{CX:AX\le b,\ X\ge 0\}$ 的对偶问题是 $\min\{Yb:YA\ge C,\ Y\ge 0\}$；
+    \item 原问题与对偶问题之间存在“目标方向相反、约束方向相反、矩阵转置、$b$与$C$互换、约束数与变量数互换”的对称关系；
+    \item 原问题中的约束类型，决定对偶变量的符号；原问题中变量的符号类型，决定对偶约束的不等号方向；
+    \item 对偶变量本质上可以理解为\textbf{资源的单位估价}，因此最优对偶解也常称为\textbf{影子价格}。
+\end{enumerate}
+\end{keybox}
+
+\subsection{为什么要引入对偶问题}
+
+\subsubsection{从生产决策到资源定价}
+课上用工厂生产两种产品的例子说明了对偶问题的来源。原问题是：
+\[
+\max z=2x_1+3x_2
+\]
+\[
+\text{s.t. }
+\begin{cases}
+x_1+2x_2\le 8,\\
+4x_1\le 16,\\
+4x_2\le 12,\\
+x_1,x_2\ge 0.
+\end{cases}
+\]
+其中$x_1,x_2$表示两种产品的产量，目标是使总利润最大。
+
+若换一个角度，不再直接生产产品，而是把设备台时、原料A、原料B全部出租或外售，并分别给它们定价$y_1,y_2,y_3$，则得到对偶问题：
+\[
+\min w=8y_1+16y_2+12y_3
+\]
+\[
+\text{s.t. }
+\begin{cases}
+y_1+4y_2\ge 2,\\
+2y_1+4y_3\ge 3,\\
+y_1,y_2,y_3\ge 0.
+\end{cases}
+\]
+
+\subsubsection{这个例子的本质含义}
+\begin{itemize}
+    \item 原问题中的每个变量$x_j$代表一种\textbf{生产活动}；
+    \item 原问题中的每个约束代表一种\textbf{资源限制}；
+    \item 对偶问题中的每个变量$y_i$代表一种资源的\textbf{单位价格或单位机会成本}；
+    \item 对偶约束“$\ge$利润”表示：生产某件产品所耗资源的总估价，至少不能低于该产品本身的单位利润，否则就会出现“低价买资源、高价卖产品”的套利空间；
+    \item 对偶目标函数是在满足所有产品利润底线的前提下，使全部资源的总估价\textbf{尽可能低}。
+\end{itemize}
+
+\subsubsection{对偶变量的经济意义}
+课件特别强调：最优对偶变量常称为\textbf{影子价格（shadow price）}。它不一定等于现实市场价格，而是在线性规划最优解附近，某项资源“再增加一个单位”对目标函数产生的边际价值。这个含义会在后续灵敏度分析中继续使用。
+
+\subsection{标准型原问题与对偶问题的对称形式}
+
+\subsubsection{矩阵表达}
+设原问题写成标准型
+\[
+(P)\quad \max z=CX,\qquad AX\le b,\qquad X\ge 0,
+\]
+其中$X$为$n$维列向量，$b$为$m$维列向量，$C$为$n$维行向量，$A$为$m\times n$系数矩阵。
+
+则它的对偶问题为
+\[
+(D)\quad \min w=Yb,\qquad YA\ge C,\qquad Y\ge 0,
+\]
+其中$Y$是$m$维行向量。
+
+\subsubsection{标准型下的五组对应关系}
+\begin{enumerate}
+    \item 原问题若是“\textbf{极大化 + 小于等于约束}”，则对偶问题就是“\textbf{极小化 + 大于等于约束}”；
+    \item 原问题的系数矩阵是$A$，对偶问题使用的是$A^\mathsf{T}$；
+    \item 原问题有$m$个约束、$n$个变量，则对偶问题有$n$个约束、$m$个变量；
+    \item 原问题中的右端常数向量$b$，会变成对偶目标函数的系数；原问题中的目标系数向量$C$，会变成对偶约束的右端；
+    \item 标准对称形式下，两边的变量都具有非负约束。
+\end{enumerate}
+
+\subsection{从原问题直接写出对偶问题的规则}
+
+\subsubsection{约束类型决定对偶变量的符号}
+若原问题已经统一为\textbf{极大化问题}，则每一个原约束与对应对偶变量的关系为：
+
+\begin{center}
+\begin{tabularx}{0.9\textwidth}{>{\raggedright\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+原问题中的第$i$个约束 & 对偶变量$y_i$的符号 \\
+\midrule
+$a_i x\le b_i$ & $y_i\ge 0$ \\
+$a_i x\ge b_i$ & $y_i\le 0$ \\
+$a_i x=b_i$ & $y_i$无约束 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+这条规则的本质是：若原约束不是标准的“$\le$”型，就先通过乘以$-1$或拆分等式，把它转成标准形式；对应的对偶变量符号会随之发生变化。
+
+\subsubsection{变量符号决定对偶约束的方向}
+若原问题仍按\textbf{极大化问题}来写，则每一个原变量与对应对偶约束的关系为：
+
+\begin{center}
+\begin{tabularx}{0.9\textwidth}{>{\raggedright\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+原问题中的第$j$个变量 & 对偶中的第$j$个约束 \\
+\midrule
+$x_j\ge 0$ & $(YA)_j\ge c_j$ \\
+$x_j\le 0$ & $(YA)_j\le c_j$ \\
+$x_j$无约束 & $(YA)_j=c_j$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+若原问题先统一为\textbf{极小化问题}，则上面所有不等号方向整体镜像：约束与变量的方向都反过来理解即可。
+
+\begin{methodbox}[混合型题目写对偶的标准步骤]
+\begin{enumerate}
+    \item 先识别原问题是更适合统一成“max”还是“min”的形式；
+    \item 遇到等式约束时，不要强行改写成两个不等式去背结果，直接记住：\textbf{等式约束对应的对偶变量无约束}；
+    \item 遇到无约束变量时，也不要每次都拆成两个非负变量去硬算，直接记住：\textbf{无约束变量对应的对偶约束为等式}；
+    \item 遇到变量上下界（如$-5\le x_4\le 10$）时，应先拆成两个约束；遇到$x_j\le 0$时，可先令$x_j=-x_j'$，其中$x_j'\ge 0$，再写对偶。
+\end{enumerate}
+\end{methodbox}
+
+\subsubsection{课堂中最常见的两个易错点}
+\begin{enumerate}
+    \item 若原变量$x_j\le 0$，不能把它当作普通非负变量直接对应“$\ge$”型约束，而应先令$x_j=-x_j'$，再判断对应的对偶约束方向；
+    \item 若原变量带区间约束，如$-5\le x_4\le 10$，它不是一个单独的“变量符号限制”，而是两条独立约束，因此在对偶中会多出两个对偶变量。
+\end{enumerate}
+
+\subsection{含等式、混合不等式和自由变量时的处理}
+
+\subsubsection{等式约束为什么对应自由对偶变量}
+若原问题中有某个约束为
+\[
+\sum_{j=1}^n a_{ij}x_j=b_i,
+\]
+它可拆成
+\[
+\sum_{j=1}^n a_{ij}x_j\le b_i,\qquad -\sum_{j=1}^n a_{ij}x_j\le -b_i.
+\]
+这两条不等式在对偶中分别对应两个非负变量$y_i',y_i''$。将它们合并，令
+\[
+y_i=y_i'-y_i'',
+\]
+便得到$y_i$可以取任意实数，因此\textbf{等式约束对应自由变量}。
+
+\subsubsection{自由变量为什么对应等式约束}
+若原问题中某个变量$x_j$没有符号限制，则可将其写成
+\[
+x_j=x_j^+-x_j^-,
+\qquad x_j^+\ge 0,\ x_j^-\ge 0.
+\]
+由于$x_j^+$和$x_j^-$在对偶中分别对应一条相反方向的不等式，二者合并后只能同时成立于等式情形，因此\textbf{自由变量对应等式约束}。
+
+\section{对偶问题的基本性质与题目型用法}
+
+这一部分是对偶理论真正发挥作用的地方。前面解决的是“怎么写出对偶”，现在解决的是“写出来以后能做什么”。课上重点讲了七个基本性质，并用两类典型题目说明这些性质如何直接用于判断有界性、最优性和反求最优解。
+
+\begin{keybox}[七个基本性质的功能定位]
+\begin{enumerate}
+    \item 对称性：保证“对偶的对偶还是原问题”；
+    \item 弱对偶性：给出原问题目标值的上界/下界关系；
+    \item 无界性：用一边的无界推出另一边无可行解；
+    \item 最优性：一旦某组可行解满足目标值相等，就可直接判最优；
+    \item 最优对偶解：把单纯形法中的最优基与对偶最优解连起来；
+    \item 互补松弛性：提供“由一边反推另一边”的最核心工具；
+    \item 检验数与对偶解：说明单纯形表其实已经隐含了对偶信息。
+\end{enumerate}
+\end{keybox}
+
+\subsection{性质1：对称性}
+\textbf{定理内容：}对偶问题的对偶是原问题。
+
+这个结论说明：对偶不是另起炉灶构造出的新模型，而是与原问题完全对称的一种重写方式。只要先把原问题写成标准对称形式，再按照“max/$\le$ $\leftrightarrow$ min/$\ge$、$A\leftrightarrow A^\mathsf{T}$、$b\leftrightarrow C$”的规则做一次变换，再做第二次变换，就会回到最初的原问题。
+
+\subsection{性质2：弱对偶性}
+\textbf{定理内容：}若$\bar X$是原问题的可行解，$\bar Y$是对偶问题的可行解，则
+\[
+C\bar X\le \bar Y b.
+\]
+
+\subsubsection{证明的核心链条}
+\begin{enumerate}
+    \item 由原问题可行性，$A\bar X\le b$；
+    \item 由于$\bar Y\ge 0$，左乘可得$\bar Y A\bar X\le \bar Y b$；
+    \item 由对偶问题可行性，$\bar Y A\ge C$；
+    \item 由于$\bar X\ge 0$，右乘可得$\bar Y A\bar X\ge C\bar X$；
+    \item 夹在一起便得到
+    \[
+    C\bar X\le \bar Y A\bar X\le \bar Y b.
+    \]
+\end{enumerate}
+
+\subsubsection{这个性质意味着什么}
+\begin{itemize}
+    \item 对极大化原问题而言，任何对偶可行解都会给出一个\textbf{上界}；
+    \item 对极小化原问题而言，任何对偶可行解都会给出一个\textbf{下界}；
+    \item 因此原问题和对偶问题之间，不可能出现“原问题可行解比对偶可行解还优”的情况。
+\end{itemize}
+
+\subsection{性质3：无界性与可行性关系}
+\textbf{定理内容：}若原问题为无界解，则其对偶问题无可行解；反之亦然。
+
+\subsubsection{为什么这个结论成立}
+弱对偶性告诉我们：原问题的目标函数值永远不能超过对偶问题可行解给出的界。若原问题还能无限增大（或无限减小），就说明另一边根本不可能存在能够提供有限界的可行解。
+
+\subsubsection{必须特别注意的不逆性}
+课上特别强调：这个性质\textbf{不能反过来生搬硬套}。若原问题无可行解，则其对偶问题可能：
+\begin{enumerate}
+    \item 也无可行解；
+    \item 或者是无界解。
+\end{enumerate}
+因此题目中若只看见“一边无可行解”，不能立刻断定另一边一定无界，必须结合更多信息判断。
+
+\subsection{性质4：最优性判据}
+\textbf{定理内容：}若$\hat X$是原问题的可行解，$\hat Y$是对偶问题的可行解，并且满足
+\[
+C\hat X=\hat Y b,
+\]
+则$\hat X,\hat Y$分别是原问题和对偶问题的最优解。
+
+\subsubsection{核心理解}
+弱对偶性已经说明任意可行对$(X,Y)$都满足
+\[
+CX\le Yb.
+\]
+一旦某一对可行解把这条不等式“压缩”成等式，就说明原问题已经达到它所能达到的最大值，同时对偶问题也达到它所能达到的最小值，因此双方同时最优。
+
+\subsection{性质5：最优对偶解与最优值相等}
+\textbf{定理内容：}若$B$是原问题的最优基，则
+\[
+Y^*=C_B B^{-1}
+\]
+是对偶问题的最优解。
+
+\subsubsection{它与单纯形法的联系}
+在原问题的最优单纯形表中，检验数满足最优性条件。若把
+\[
+Y^*=C_B B^{-1}
+\]
+代回对偶约束$YA\ge C$，就会发现它恰好给出一个对偶可行解；同时
+\[
+Y^*b=C_B B^{-1}b=C_B X_B=z^*.
+\]
+结合上一条“可行且等值即最优”的结论，可知$Y^*$就是对偶最优解。
+
+\subsubsection{最终必须记住的结论}
+只要原问题和对偶问题都可行，那么它们都存在有界最优解，且
+\[
+z^*=w^*.
+\]
+很多教材把这条结论直接称为\textbf{强对偶结论}。
+
+\subsection{性质6：互补松弛性}
+\textbf{标准型写法：}设原问题与对偶问题分别写成
+\[
+(P)\quad \max z=CX,\qquad AX+X_S=b,\qquad X,X_S\ge 0,
+\]
+\[
+(D)\quad \min w=Yb,\qquad YA-Y_S=C,\qquad Y,Y_S\ge 0.
+\]
+则$X^*,Y^*$分别为原问题和对偶问题最优解的充分必要条件是
+\[
+Y^*X_S^*=0,\qquad Y_S^*X^*=0.
+\]
+
+\subsubsection{按分量写出来更容易用}
+\[
+y_i^*(b_i-a_i x^*)=0,\qquad i=1,2,\dots,m,
+\]
+\[
+x_j^*((Y^*A)_j-c_j)=0,\qquad j=1,2,\dots,n.
+\]
+这两组式子说明：
+\begin{enumerate}
+    \item 若对偶变量$y_i^*>0$，则原问题中第$i$个约束必须取等号；
+    \item 若原问题中第$i$个约束是严格松弛的，则$y_i^*=0$；
+    \item 若原变量$x_j^*>0$，则对偶问题中第$j$个约束必须取等号；
+    \item 若对偶中第$j$个约束是严格不等式，则$x_j^*=0$。
+\end{enumerate}
+
+\subsubsection{互补松弛性的考试用途}
+\begin{itemize}
+    \item 已知一边的最优解，反求另一边的最优解；
+    \item 不必重做单纯形法，也能迅速判断哪些变量必为$0$；
+    \item 把“哪些约束紧、哪些约束松”与“哪些变量正、哪些变量为零”配对起来。
+\end{itemize}
+
+\subsection{性质7：检验数与对偶问题解的关系}
+设原问题是
+\[
+\max z=CX,\qquad AX\le b,\qquad X\ge 0,
+\]
+其对偶问题是
+\[
+\min w=Yb,\qquad YA\ge C,\qquad Y\ge 0.
+\]
+若$B$是原问题的一个可行基，且$A=(B,N)$，则有
+\[
+X_B=B^{-1}b,\qquad Y=C_B B^{-1}.
+\]
+这时原问题的检验数为
+\[
+C_N-C_B B^{-1}N=C_N-YN.
+\]
+
+\subsubsection{这条性质最有价值的理解}
+\begin{itemize}
+    \item 单纯形表中的检验数，本质上就是“对偶约束还差多少才紧”的量；
+    \item 当原问题达到最优时，检验数满足最优性条件，而$Y=C_B B^{-1}$同时成为对偶最优解；
+    \item 因此\textbf{解原问题的同时，其实也在隐含地解对偶问题}。
+\end{itemize}
+
+\begin{warnbox}[与前面单纯形法内容的真正衔接]
+前面学习单纯形法时，检验数写成$C_j-Z_j$，其中$Z_j=C_B B^{-1}P_j$。现在把$Y=C_B B^{-1}$代入，就得到
+\[
+C_j-Z_j=c_j-Y P_j.
+\]
+这说明单纯形表并不是孤立的计算技巧，它背后对应的正是对偶问题中的可行性与最优性结构。
+\end{warnbox}
+
+\subsection{题目中最常见的两类用法}
+
+\subsubsection{用“对偶无可行解”证明原问题无最优解}
+课上例题：
+\[
+\max z=x_1+x_2
+\]
+\[
+\text{s.t. }
+\begin{cases}
+-x_1+x_2+x_3\le 2,\\
+-2x_1+x_2-x_3\le 1,\\
+x_1,x_2,x_3\ge 0.
+\end{cases}
+\]
+其对偶为
+\[
+\min w=2y_1+y_2
+\]
+\[
+\text{s.t. }
+\begin{cases}
+-y_1-2y_2\ge 1,\\
+y_1+y_2\ge 1,\\
+y_1-y_2\ge 0,\\
+y_1,y_2\ge 0.
+\end{cases}
+\]
+由第一条约束与$y_1,y_2\ge 0$立刻可知对偶问题无可行解；而原问题显然有可行解$(0,0,0)$。因此原问题不可能存在有限最优解，按课堂表述可记为“\textbf{原问题无最优解（实际表现为无界）}”。
+
+\subsubsection{已知对偶最优解，利用互补松弛反求原问题最优解}
+课上另一类题目给出了对偶最优解
+\[
+Y^*=\left(\frac{4}{5},\frac{3}{5}\right),
+\]
+并要求反求原问题最优解。对应的原问题为
+\[
+\min w=2x_1+3x_2+5x_3+2x_4+3x_5
+\]
+\[
+\text{s.t. }
+\begin{cases}
+x_1+x_2+2x_3+x_4+3x_5\ge 4,\\
+2x_1-x_2+3x_3+x_4+x_5\ge 3,\\
+x_1,x_2,x_3,x_4,x_5\ge 0.
+\end{cases}
+\]
+
+其对偶问题是
+\[
+\max z=4y_1+3y_2
+\]
+\[
+\text{s.t. }
+\begin{cases}
+y_1+2y_2\le 2,\\
+y_1-y_2\le 3,\\
+2y_1+3y_2\le 5,\\
+y_1+y_2\le 2,\\
+3y_1+y_2\le 3,\\
+y_1,y_2\ge 0.
+\end{cases}
+\]
+
+将$Y^*$代入五个对偶约束：
+\[
+y_1+2y_2=2,\qquad 3y_1+y_2=3,
+\]
+\[
+y_1-y_2=\frac{1}{5}<3,\qquad 2y_1+3y_2=\frac{17}{5}<5,\qquad y_1+y_2=\frac{7}{5}<2.
+\]
+于是由互补松弛性立刻得到：
+\begin{enumerate}
+    \item 第2、3、4个对偶约束是严格不等式，所以
+    \[
+    x_2^*=x_3^*=x_4^*=0;
+    \]
+    \item 又因为$y_1^*>0,\ y_2^*>0$，所以原问题的两条约束都必须取等号，即
+    \[
+    x_1+3x_5=4,\qquad 2x_1+x_5=3.
+    \]
+\end{enumerate}
+联立求得
+\[
+x_1^*=1,\qquad x_5^*=1.
+\]
+因此原问题最优解为
+\[
+X^*=(1,0,0,0,1)^\mathsf{T},
+\qquad
+w^*=2\cdot 1+3\cdot 1=5.
+\]
+这个题型的关键不在于重新做一遍单纯形法，而在于\textbf{先用互补松弛性判断哪些变量必为0，再用“正对偶变量对应原约束取等”补足方程组}。
+
+\section{本节必须掌握的结论汇总}
+
+\begin{keybox}[考前速记版]
+\begin{enumerate}
+    \item 若标准型中没有单位子矩阵，就不能直接得到初始基可行解，此时要考虑\textbf{人工变量法}。
+    \item 大$M$法的核心是：\textbf{加人工变量造基 + 在目标函数中加入大罚项}。
+    \item 两阶段法第一阶段的目标是\textbf{最小化人工变量之和}；若$\omega^*=0$，则原问题可行，否则无可行解。
+    \item 退化是指\textbf{某些基变量为0}；退化不一定循环，但循环往往与退化有关。
+    \item 勃兰特规则：\textbf{下标最小的入基变量 + 下标最小的出基变量}，可避免循环。
+    \item 应用建模时，最关键的是先明确\textbf{变量含义}，再写\textbf{目标函数}和\textbf{约束的物理意义}。
+    \item 下料问题本质是\textbf{方案组合}；广告问题本质是\textbf{满足下限的最小成本}；现金流问题本质是\textbf{多期平衡}。
+    \item 对偶的标准对称形式一定要会写：\textbf{$\max\{CX:AX\le b,\ X\ge 0\}$ 对应 $\min\{Yb:YA\ge C,\ Y\ge 0\}$}。
+    \item 写对偶时一定记住两条核心映射：\textbf{原约束类型决定对偶变量符号；原变量符号类型决定对偶约束方向}。
+    \item 弱对偶性是所有结论的起点：\textbf{任一原问题可行解的目标值都不超过任一对偶可行解的目标值}。
+    \item 若一对可行解满足\textbf{$CX=Yb$}，则它们同时最优；若原、对偶都可行，则\textbf{最优目标函数值相等}。
+    \item 互补松弛性必须会背会用：
+    \[
+    y_i^*(b_i-a_i x^*)=0,\qquad x_j^*((Y^*A)_j-c_j)=0.
+    \]
+    \item 单纯形表中的最优基不仅给出原问题解，还隐含给出对偶解：
+    \[
+    Y^*=C_B B^{-1}.
+    \]
+\end{enumerate}
+\end{keybox}
+
+\begin{warnbox}[与前面内容的整体衔接]
+前面几节分别解决了两个问题：第一，\textbf{线性规划的最优解为什么可以只在顶点/基可行解中找}；第二，\textbf{一旦有了初始基可行解，怎样用单纯形法迭代到最优解}。今天补上的对偶理论进一步说明：\textbf{同一个问题还可以从“资源定价”的镜像角度来理解，而且单纯形表本身就暗含着对偶最优解的信息}。
+\end{warnbox}
+
+\newpage
+\section{对偶解的经济学解释与影子价格}
+这一节是第31讲的核心内容。它把前面“对偶变量只是代数符号”的理解，进一步推进到“\textbf{对偶变量就是资源的边际价值}”。这一步非常重要，因为从这里开始，对偶理论不再只是会写、会证、会算，而是开始具备\textbf{管理解释}。
+
+\begin{keybox}[本节抓手]
+要记住一句最本质的话：\textbf{最优对偶变量的每个分量，表示在其他条件不变时，对应资源增加一个单位所带来的最优目标值增量}。这就是\textbf{影子价格}。
+\end{keybox}
+
+\subsection{为什么最优对偶变量有经济意义}
+设原问题是
+\[
+\max z=CX,\qquad AX\le b,\qquad X\ge 0.
+\]
+若$B$是最优基，则由前面已经得到
+\[
+Y^*=C_BB^{-1},
+\qquad
+z^*=C_BB^{-1}b=Y^*b.
+\]
+
+把最优值$z^*$看作资源向量$b$的函数，则对$b$求偏导可得
+\[
+\frac{\partial z^*}{\partial b}=C_BB^{-1}=Y^*.
+\]
+因此，$Y^*$中第$i$个分量$y_i^*$的含义就是：
+\[
+y_i^*=\frac{\partial z^*}{\partial b_i}.
+\]
+
+\begin{methodbox}[这条式子的直观含义]
+\begin{itemize}
+    \item 若$y_i^*=1.5$，表示第$i$种资源在当前最优结构附近，每增加$1$个单位，最优利润大约增加$1.5$；
+    \item 若$y_i^*=0$，说明该资源在当前最优方案下并不紧缺，再多一点也不会立刻提高最优值。
+\end{itemize}
+\end{methodbox}
+
+\subsection{影子价格的定义与管理解释}
+所谓\textbf{影子价格}，就是在其他条件不变时，某个约束右端项增加一个单位，引起最优目标值变化的数量。
+
+若原问题是利润最大化模型，则影子价格也可理解为：
+\begin{itemize}
+    \item 该资源的\textbf{边际贡献}；
+    \item 该资源在当前生产结构下的\textbf{内部估价}；
+    \item 该资源“到底稀不稀缺”的量化指标。
+\end{itemize}
+
+\begin{warnbox}[影子价格不等于市场价格]
+影子价格是\textbf{模型内部的边际价值}，市场价格是\textbf{现实交易价格}。二者可能相同，也可能不同。
+\begin{itemize}
+    \item 若影子价格 $>$ 市场价格，说明买入该资源有利；
+    \item 若影子价格 $<$ 市场价格，说明该资源对企业的边际价值没那么高，甚至可能适合出售；
+    \item 若影子价格 $=0$，说明该资源在当前最优方案下有富余。
+\end{itemize}
+\end{warnbox}
+
+\subsection{为什么“有剩余的资源”影子价格为零}
+由互补松弛性可知，若原问题第$i$个约束有松弛量$x_{s_i}^*>0$，则相应对偶变量必须满足
+\[
+y_i^*x_{s_i}^*=0 \quad \Longrightarrow \quad y_i^*=0.
+\]
+这说明：
+\begin{itemize}
+    \item 如果某资源在最优方案下还剩很多，说明它并不是卡住最优值的瓶颈；
+    \item 既然不是瓶颈，再增加一点，对最优利润就不会产生边际提升。
+\end{itemize}
+
+\subsection{课堂例题：如何解释一组影子价格}
+课件给出某最优单纯形终表后，可读出最优对偶解
+\[
+Y^*=(1.5,\ 0.125,\ 0).
+\]
+其管理解释分别是：
+\begin{enumerate}
+    \item 第一种资源每增加$1$个单位，最优利润大约增加$1.5$；
+    \item 第二种资源每增加$1$个单位，最优利润大约增加$0.125$；
+    \item 第三种资源增加$1$个单位，对最优利润没有影响。
+\end{enumerate}
+
+因此，这组数值直接告诉管理者：\textbf{第一种资源最紧缺，第二种次之，第三种并不紧缺}。
+
+\begin{keybox}[这一节考试最常问的三句话]
+\begin{enumerate}
+    \item \textbf{影子价格 = 最优对偶变量}；
+    \item \textbf{影子价格 = 最优值对资源量的边际变化率}；
+    \item \textbf{若某资源在最优解下有剩余，则其影子价格为0}。
+\end{enumerate}
+\end{keybox}
+
+\newpage
+\section{对偶单纯形法}
+对偶单纯形法对应第32讲。它与普通单纯形法形成镜像关系：
+\begin{itemize}
+    \item 普通单纯形法始终保持\textbf{原问题可行}，逐步达到最优；
+    \item 对偶单纯形法始终保持\textbf{对偶问题可行}，让原问题从不可行逐步修正到可行。
+\end{itemize}
+
+\begin{keybox}[本节抓手]
+对偶单纯形法最关键的判断标准只有两条：
+\begin{enumerate}
+    \item \textbf{检验数全部满足最优性方向}，即对最大化标准型有$\sigma_j\le 0$；
+    \item \textbf{$b$列还存在负数}，说明原问题当前基解不可行，需要继续迭代。
+\end{enumerate}
+\end{keybox}
+
+\subsection{它为什么成立}
+设原问题写成标准型
+\[
+\max z=CX,\qquad AX=b,\qquad X\ge 0.
+\]
+若某一基$B$满足：
+\begin{enumerate}
+    \item 检验数$\sigma_j=c_j-C_BB^{-1}P_j\le 0$，即\textbf{对偶可行}；
+    \item 但$B^{-1}b$中有负分量，即\textbf{原问题不可行}；
+\end{enumerate}
+则可通过基变换，在保持检验数继续非正的前提下，把负的$b$分量逐步消掉。当$b$列全部非负时，就同时得到：
+\begin{itemize}
+    \item 原问题可行；
+    \item 对偶问题可行；
+    \item 且满足最优性条件。
+\end{itemize}
+因此此时达到最优。
+
+\begin{warnbox}[普通单纯形法与对偶单纯形法的核心差别]
+\begin{itemize}
+    \item 普通单纯形法：\textbf{先保$b\ge 0$，再让检验数满足最优性}；
+    \item 对偶单纯形法：\textbf{先保检验数满足最优性，再修正$b<0$}。
+\end{itemize}
+\end{warnbox}
+
+\subsection{对偶单纯形法的计算步骤}
+\begin{enumerate}
+    \item 列出初始单纯形表；
+    \item 检查检验数是否都满足对偶可行条件；
+    \item 若$b$列全部非负，则已得最优解；
+    \item 若$b$列存在负数，则从中选最负者所在行为\textbf{换出行}；
+    \item 在该行中只考虑系数为负的列，按
+    \[
+    \theta=\min\left\{\frac{c_j-z_j}{a_{lj}}:a_{lj}<0\right\}
+    \]
+    选择\textbf{换入变量}；
+    \item 以主元素做旋转运算，得到新表；
+    \item 重复上述过程，直到$b\ge 0$。
+\end{enumerate}
+
+\subsection{换出变量与换入变量怎么选}
+
+\subsubsection{换出变量：先看常数列}
+若$b$列有多个负分量，一般取最负者所在行作为离基行。这样做的直觉是：先优先修复“最不满足可行性”的那一条基变量。
+
+\subsubsection{换入变量：只在负系数里做比值}
+若换出行为第$l$行，则要想通过调整让$b_l$变大，就必须借助该行中\textbf{负系数}对应的非基变量。因此：
+\begin{itemize}
+    \item 若该行所有系数都非负，则无论怎么增加非基变量，都无法把这个负$b_l$修回非负；
+    \item 此时原问题\textbf{无可行解}。
+\end{itemize}
+
+\subsection{课堂例题：用对偶单纯形法求解}
+课件例题为
+\[
+\min \omega=2x_1+3x_2+4x_3
+\]
+\[
+\text{s.t. }
+\begin{cases}
+x_1+2x_2+x_3\ge 3,\\
+2x_1-x_2+3x_3\ge 4,\\
+x_1,x_2,x_3\ge 0.
+\end{cases}
+\]
+
+先化为适合做对偶单纯形法的最大化标准型：
+\[
+\max z=-2x_1-3x_2-4x_3
+\]
+\[
+\text{s.t. }
+\begin{cases}
+-x_1-2x_2-x_3+x_4=-3,\\
+-2x_1+x_2-3x_3+x_5=-4,\\
+x_1,x_2,x_3,x_4,x_5\ge 0.
+\end{cases}
+\]
+
+初始表中$b=(-3,-4)^\mathsf{T}$，所以原问题当前不可行；但检验数已经满足对偶可行，可直接做对偶单纯形迭代。
+
+第一步：
+\begin{itemize}
+    \item 最负的$b$是$-4$，故$x_5$出基；
+    \item 在该行中可供选择的负系数对应$x_1,x_3$；
+    \item 按比值规则选$x_1$入基。
+\end{itemize}
+
+第二步再迭代一次后，课件得到最优表，对应原问题最优解为
+\[
+X^*=\left(\frac{11}{5},\frac{2}{5},0\right)^\mathsf{T},
+\qquad
+\omega^*=\frac{28}{5}.
+\]
+对应对偶最优解为
+\[
+Y^*=\left(\frac{8}{5},\frac{1}{5}\right).
+\]
+
+\begin{methodbox}[这道题真正该学会什么]
+\begin{enumerate}
+    \item 最小化含“$\ge$”约束的问题，常常能较自然地转成适合对偶单纯形法的形式；
+    \item 对偶单纯形法并不是重新发明一套表格，而是\textbf{沿用单纯形表，只是换了入基/出基选择逻辑}；
+    \item 终止条件仍然是：\textbf{$b$列全非负，检验数满足最优性方向}。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{对偶单纯形法适合什么时候用}
+\begin{itemize}
+    \item 初始表容易满足检验数最优性，但不容易直接得到原问题可行基；
+    \item 灵敏度分析后，目标函数行未变，但$b$列出现负数；
+    \item 割平面法、后续整数规划算法中，经常需要从一个“对偶可行、原不可行”的表继续修正。
+\end{itemize}
+
+\begin{keybox}[本节必须背下来的判断]
+\begin{enumerate}
+    \item 若检验数满足最优性，而$b$列有负数，可以考虑\textbf{对偶单纯形法}；
+    \item 若离基行中所有系数都非负，则\textbf{原问题无可行解}；
+    \item 对偶单纯形法每一步都保持\textbf{对偶可行}。
+\end{enumerate}
+\end{keybox}
+
+\newpage
+\section{灵敏度分析}
+第33讲讨论的是：\textbf{当模型参数发生小范围变化时，原来的最优基还能不能继续用}。这部分特别实用，因为真实管理中，价格、资源量、工艺系数很少一成不变。
+
+\begin{keybox}[本节抓手]
+灵敏度分析不是“重新从头求一遍”，而是利用\textbf{已有最优单纯形表}判断：
+\begin{enumerate}
+    \item 原最优基是否仍最优；
+    \item 若不再最优，应该用单纯形法还是对偶单纯形法继续修正。
+\end{enumerate}
+\end{keybox}
+
+\subsection{灵敏度分析总框架}
+设原标准型为
+\[
+\max z=CX,\qquad AX=b,\qquad X\ge 0,
+\]
+最优基为$B$。最优性的充要条件是
+\[
+B^{-1}b\ge 0,\qquad C-C_BB^{-1}A\le 0.
+\]
+因此参数变化后，只要看两件事：
+\begin{enumerate}
+    \item 新的$b$列是否仍非负；
+    \item 新的检验数是否仍满足最优性。
+\end{enumerate}
+
+\begin{center}
+\begin{tabularx}{0.92\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+变化后状态 & 结论 \\ 
+\midrule
+原可行、对偶可行 & 最优基不变 \\
+原可行、对偶不可行 & 用普通单纯形法继续修正 \\
+原不可行、对偶可行 & 用对偶单纯形法继续修正 \\
+原不可行、对偶不可行 & 往往需要重新引入人工变量或重新求解 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{资源数量变化：右端项变化}
+若只有第$r$个资源量变化为
+\[
+b_r'=b_r+\Delta b_r,
+\]
+则新的基变量解为
+\[
+X_B'=B^{-1}(b+\Delta b)=B^{-1}b+B^{-1}\Delta b.
+\]
+因为检验数不变，所以原最优基要继续成立，只需保证
+\[
+X_B'\ge 0.
+\]
+
+设$B^{-1}$中与第$r$列对应的列向量为$\bar a_{\cdot r}$，原$b$列为$\bar b$，则要求
+\[
+\bar b_i+\bar a_{ir}\Delta b_r\ge 0,\qquad i=1,2,\dots,m.
+\]
+从而可得$\Delta b_r$的允许变化范围。
+
+\subsubsection{课堂例题：求第二个资源量的允许变化范围}
+课件通过最终表计算得到
+\[
+\Delta b_2\in[-8,16].
+\]
+若原来$b_2=16$，则新资源量可在
+\[
+[8,32]
+\]
+之间变化而\textbf{不改变原最优基}。
+
+\begin{warnbox}[影子价格与资源变动的联系]
+只要变化范围还在允许区间内，就可直接用影子价格估计目标值变化：
+\[
+\Delta z=y_r^*\Delta b_r.
+\]
+这正是“影子价格是边际价值”的最直接应用。
+\end{warnbox}
+
+\subsection{价值系数变化：目标函数系数变化}
+
+\subsubsection{非基变量的价值系数变化}
+若$c_j$对应非基变量$x_j$，则只影响它自己的检验数：
+\[
+\sigma_j'=c_j+\Delta c_j-C_BB^{-1}P_j.
+\]
+为保持原最优基，需满足
+\[
+\sigma_j'\le 0.
+\]
+于是可直接求得$\Delta c_j$的范围。
+
+\subsubsection{基变量的价值系数变化}
+若$c_r$对应基变量$x_r$，则会影响整行检验数结构：
+\[
+\sigma_j'=\sigma_j-\Delta c_r\,\bar a_{rj},\qquad j=1,2,\dots,n.
+\]
+要保持原最优基不变，必须对所有$j$都有
+\[
+\sigma_j'\le 0.
+\]
+
+\subsubsection{课堂例题：基变量系数的变化范围}
+课件例题最终得到
+\[
+-3\le \Delta c_2\le 1.
+\]
+若原来$c_2=3$，则其可以在
+\[
+[0,4]
+\]
+之间变化而不影响原最优基。
+
+\subsection{技术系数变化与新产品是否值得投产}
+若加入一个新产品，其技术系数列向量为$P_{\text{new}}$、利润系数为$c_{\text{new}}$，则只需计算它的检验数
+\[
+\sigma_{\text{new}}=c_{\text{new}}-C_BB^{-1}P_{\text{new}}.
+\]
+
+对最大化问题：
+\begin{itemize}
+    \item 若$\sigma_{\text{new}}>0$，说明引入该产品有利，可考虑投产；
+    \item 若$\sigma_{\text{new}}\le 0$，说明在当前最优结构附近，引入该产品无利可图。
+\end{itemize}
+
+\subsubsection{课堂例题：新产品是否应投产}
+课件中某新产品的检验数算得
+\[
+\sigma_{\text{new}}=\frac{5}{4}>0,
+\]
+因此结论是：\textbf{应考虑投产}。这道题本质上并不是“再解一次大模型”，而是利用最优表快速做\textbf{进入性判断}。
+
+\subsection{灵敏度分析的真正价值}
+\begin{itemize}
+    \item 不必每次参数一变就从头重算；
+    \item 能直接告诉管理者“\textbf{能承受多大变化还不用重排计划}”；
+    \item 让影子价格、检验数、最优基这些抽象对象真正具备经营意义。
+\end{itemize}
+
+\begin{keybox}[本节必须记住的三类公式]
+\begin{enumerate}
+    \item 资源变化：\textbf{看$B^{-1}(b+\Delta b)\ge 0$}；
+    \item 非基变量价值系数变化：\textbf{看对应检验数是否仍满足最优性}；
+    \item 新产品可否进入：\textbf{看新列的检验数符号}。
+\end{enumerate}
+\end{keybox}
+
+\newpage
+\section{运输问题的数学模型}
+从第41讲开始，课程进入运输问题。它是线性规划中最经典、最有实际背景的一类特殊模型，在物流、供应链、仓储调拨、生产分配中都非常常见。
+
+\begin{keybox}[运输问题的核心]
+运输问题只抓两件事：
+\begin{enumerate}
+    \item \textbf{满足供需平衡}；
+    \item \textbf{使总运输费用最小}。
+\end{enumerate}
+\end{keybox}
+
+\subsection{模型的基本元素}
+设有$m$个产地$A_1,A_2,\dots,A_m$，产量分别为
+\[
+a_1,a_2,\dots,a_m;
+\]
+有$n$个销地$B_1,B_2,\dots,B_n$，需求量分别为
+\[
+b_1,b_2,\dots,b_n.
+\]
+从产地$A_i$运往销地$B_j$的单位运价为$c_{ij}$，决策变量记为
+\[
+x_{ij}=\text{从 }A_i\text{ 运到 }B_j\text{ 的运量}.
+\]
+
+\subsection{产销平衡运输问题的标准模型}
+若满足总产量等于总销量，即
+\[
+\sum_{i=1}^{m}a_i=\sum_{j=1}^{n}b_j,
+\]
+则运输问题模型为
+\[
+\min z=\sum_{i=1}^{m}\sum_{j=1}^{n}c_{ij}x_{ij}
+\]
+\[
+\text{s.t. }
+\begin{cases}
+\sum_{j=1}^{n}x_{ij}=a_i,\quad i=1,2,\dots,m,\\
+\sum_{i=1}^{m}x_{ij}=b_j,\quad j=1,2,\dots,n,\\
+x_{ij}\ge 0.
+\end{cases}
+\]
+
+\subsection{为什么它是线性规划的特殊结构}
+运输问题共有$mn$个变量，表面上有$m+n$个约束方程，但由于总产量等于总销量，所有行约束与列约束之间存在一条线性相关关系，因此独立约束个数只有
+\[
+m+n-1.
+\]
+这就是为什么运输问题的一个基可行解通常恰好有
+\[
+m+n-1
+\]
+个数字格。
+
+\begin{warnbox}[这个结论特别重要]
+后面做表上作业法时，一旦数字格少于$m+n-1$，就意味着发生了\textbf{退化}，必须额外补“0”格来维持基结构。
+\end{warnbox}
+
+\subsection{产销平衡问题一定有可行解、也一定有最优解}
+\begin{itemize}
+    \item 只要总产量等于总销量，就总能构造出一个满足供需的调运方案，因此可行域非空；
+    \item 由于可行域闭且有界，目标函数又是连续线性的，因此一定存在最优解。
+\end{itemize}
+
+\subsection{运输问题为什么可以用“表上作业法”}
+一般线性规划若直接上单纯形表，会有很多列、很多运算；而运输问题的系数矩阵结构极特殊，每个变量$x_{ij}$只同时出现在\textbf{一个产地约束和一个销地约束}里，因此可把单纯形法大幅简化成表格上的操作，这就是后面要学的\textbf{表上作业法}。
+
+\newpage
+\section{表上作业法}
+第42讲的核心就是：如何在运输表上直接完成“找初始基可行解、判优、换基、调运调整”。
+
+\begin{keybox}[表上作业法四步]
+\begin{enumerate}
+    \item 找初始基可行解；
+    \item 计算空格检验数；
+    \item 选调入格、作闭回路、做调整；
+    \item 重复直到所有检验数满足最优性。
+\end{enumerate}
+\end{keybox}
+
+\subsection{第一步：确定初始基可行解}
+最常用两种方法：
+\begin{enumerate}
+    \item \textbf{最小元素法}；
+    \item \textbf{伏格尔法（Vogel法）}。
+\end{enumerate}
+
+\subsubsection{最小元素法}
+原则很直接：\textbf{优先在单位运价最小的格子里安排尽可能多的运量}。
+
+操作流程：
+\begin{enumerate}
+    \item 在未划去的格中找最小运价；
+    \item 在该格填入$\min\{$该行剩余产量，该列剩余销量$\}$；
+    \item 若该行耗尽，则划去该行；若该列满足，则划去该列；
+    \item 重复直到填满$m+n-1$个数字格。
+\end{enumerate}
+
+\begin{methodbox}[最小元素法的优缺点]
+\begin{itemize}
+    \item 优点：简单、直观、算得快；
+    \item 缺点：只顾眼前局部最小，未考虑“错过次优路线会损失多少”，因此离最优解可能较远。
+\end{itemize}
+\end{methodbox}
+
+\subsubsection{伏格尔法}
+伏格尔法在每一步先看“\textbf{不走最便宜格会损失多少}”，具体做法是：
+\begin{enumerate}
+    \item 对每一行、每一列，求最小运价与次小运价的差，称为\textbf{差额}；
+    \item 选差额最大的行或列；
+    \item 在该行或列里选择最小运价对应的格子尽量分配；
+    \item 划去满足完的行或列，重复。
+\end{enumerate}
+
+它通常比最小元素法更接近最优解，所以后续调整次数往往更少。
+
+\subsection{第二步：最优性判别}
+运输问题是最小化模型，因此当所有空格的检验数都满足
+\[
+\sigma_{ij}\ge 0
+\]
+时，即达到最优解。
+
+求检验数常用两种方法：
+\begin{enumerate}
+    \item \textbf{闭回路法}；
+    \item \textbf{位势法}。
+\end{enumerate}
+
+\subsubsection{闭回路法}
+从某个空格出发，只沿水平或垂直方向前进，经过若干数字格后回到起点，形成闭回路。沿回路交替标记“$+$、$-$、$+$、$-$”，即可计算该空格若作为调入格时对总运费的影响，也就是检验数。
+
+\begin{warnbox}[闭回路法的核心事实]
+对于任意一个空格，只要当前数字格确实构成一个基，就一定存在且只存在一条对应闭回路。
+\end{warnbox}
+
+\subsubsection{位势法}
+这是考试最常用的方法。对每个数字格满足
+\[
+c_{ij}=u_i+v_j.
+\]
+先任选一个位势值，例如令$u_1=0$，再逐个推出其他$u_i,v_j$。最后对每个空格计算
+\[
+\sigma_{ij}=c_{ij}-(u_i+v_j).
+\]
+
+\begin{methodbox}[位势法为什么好用]
+\begin{itemize}
+    \item 算检验数时不必每个空格都重新找闭回路；
+    \item 一组位势求出来后，所有空格检验数都能快速算出；
+    \item 特别适合表格较大时使用。
+\end{itemize}
+\end{methodbox}
+
+\subsection{第三步：闭回路调整}
+若出现负检验数，说明当前解不是最优解。一般选\textbf{最负检验数}对应空格作为\textbf{调入格}。
+
+然后：
+\begin{enumerate}
+    \item 以调入格为起点作闭回路；
+    \item 在回路上交替标“$+$、$-$”；
+    \item 在所有带“$-$”的数字格中取最小值作为
+    \[
+    \theta=\min\{\text{带负号数字格中的运量}\};
+    \]
+    \item 沿“$+$”格加$\theta$，沿“$-$”格减$\theta$；
+    \item 某个减成$0$的数字格出基，得到新基可行解。
+\end{enumerate}
+
+\subsection{课堂例题：三产地四销地运输问题}
+课件主例中共有三个产地、四个销地。用最小元素法得到的初始解总运费为$86$；而用伏格尔法得到的初始解总运费为$85$，并且课件说明这组解已经是最优解。
+
+这道例题最重要的学习点不是记住具体数字，而是：
+\begin{enumerate}
+    \item 同一运输问题，不同初始解方法得到的起点不同；
+    \item 伏格尔法通常更接近最优；
+    \item 用位势法可以很快验证“是否已经最优”。
+\end{enumerate}
+
+\subsection{计算中的两个典型问题}
+
+\subsubsection{无穷多最优解}
+若某个空格的检验数恰好为
+\[
+\sigma_{ij}=0,
+\]
+则说明把它调入后可能得到另一组总费用相同的方案，因此存在\textbf{无穷多最优解}。
+
+\subsubsection{退化}
+退化有两类典型情形：
+\begin{enumerate}
+    \item 在确定初始解时，一次分配后恰好同时满足某行和某列，需要在某个合适空格补一个“0”作为数字格；
+    \item 闭回路调整后，带负号的最小值有多个，导致多个数字格可能同时减为$0$，这时也要保留某些“0”来维持$m+n-1$个数字格。
+\end{enumerate}
+
+\begin{warnbox}[补“0”的目的]
+补“0”不是为了增加运量，而是为了保证当前数字格仍对应一个\textbf{基}。若没有这一步，后面的位势法和闭回路法都会失去依据。
+\end{warnbox}
+
+\newpage
+\section{产销不平衡的运输问题}
+第43讲讨论的是：现实里总产量与总销量往往不相等，怎么办？核心思想只有一个：
+\begin{center}
+\textbf{把不平衡问题转化成平衡问题。}
+\end{center}
+
+\subsection{当产大于销：增加假想销地}
+若
+\[
+\sum_{i=1}^{m}a_i>\sum_{j=1}^{n}b_j,
+\]
+说明有一部分产品卖不掉，需要储存或滞留。此时增加一个\textbf{假想销地}$B_{n+1}$，其需求量取为
+\[
+b_{n+1}=\sum_{i=1}^{m}a_i-\sum_{j=1}^{n}b_j.
+\]
+并令各产地运到该假想销地的单位运价为
+\[
+c_{i,n+1}=0.
+\]
+
+此时$x_{i,n+1}$就可解释为“在产地$A_i$处留下来的数量”或“储存量”，于是原问题就被补成一个产销平衡的运输问题。
+
+\subsection{当销大于产：增加假想产地}
+若
+\[
+\sum_{i=1}^{m}a_i<\sum_{j=1}^{n}b_j,
+\]
+说明现有供给无法满足全部需求。此时增加一个\textbf{假想产地}$A_{m+1}$，其产量取为
+\[
+a_{m+1}=\sum_{j=1}^{n}b_j-\sum_{i=1}^{m}a_i,
+\]
+并令
+\[
+c_{m+1,j}=0.
+\]
+这样$x_{m+1,j}$就表示“由假想产地补上的缺口量”。
+
+\begin{warnbox}[为什么取0运价]
+这里的$0$不是说现实中真的不用钱，而是为了让新增的假想供给/需求只承担“平衡模型”的结构作用。若题目对缺货、积压另有惩罚成本，就应按题意改成相应费用，而不是机械写成0。
+\end{warnbox}
+
+\subsection{更复杂的需求上下限：拆分成多个销地}
+课件中的化肥调拨例题很典型：某些地区有\textbf{最低需求}与\textbf{最高需求}两层要求。这时不能只用一个销地列处理，而要把同一个地区拆成：
+\begin{itemize}
+    \item 一列代表\textbf{必须满足的最低需求}；
+    \item 另一列代表\textbf{可满足可不满足的弹性需求}。
+\end{itemize}
+
+若总产量不足以覆盖所有上限需求，还可再增加一个\textbf{假想产地}，并对“必须满足”的那部分赋予\textbf{大$M$运价}，表示不允许或极不希望由假想供给来满足。
+
+\subsection{课堂化肥调拨例题的建模思路}
+课件例题中：
+\begin{itemize}
+    \item 总产量为$160$；
+    \item 各地区最低需求之和为$110$；
+    \item 按最高需求口径，总需求超过总产量。
+\end{itemize}
+
+因此处理步骤是：
+\begin{enumerate}
+    \item 对带上下限的地区拆列，如$I$拆成$I'$与$I''$；
+    \item 对“最低需求”部分，禁止假想产地供给，于是对应运价设为$M$；
+    \item 对“弹性需求”部分，允许假想产地补齐，因此对应运价可设为$0$；
+    \item 最终得到一个新的平衡运输问题，再用伏格尔法和位势法求解。
+\end{enumerate}
+
+课件最终结论是：\textbf{伏格尔法给出的初始解已经满足全部检验数非负，因此直接就是最优方案}。
+
+\begin{methodbox}[这一讲你最该掌握的转化套路]
+\begin{enumerate}
+    \item 产大于销 $\Rightarrow$ 加假想销地；
+    \item 销大于产 $\Rightarrow$ 加假想产地；
+    \item 有下限/上限 $\Rightarrow$ 同一地区拆成“必须部分 + 弹性部分”；
+    \item 绝不能由假想供给满足的部分 $\Rightarrow$ 赋大$M$运价。
+\end{enumerate}
+\end{methodbox}
+
+\newpage
+\section{运输问题的应用建模}
+第44讲说明了一个非常重要的思想：\textbf{很多看起来不是“运输”的线性规划，其实都可以转化成运输问题来解}。这类转化一旦成功，求解会比普通单纯形法简单很多。
+
+\begin{keybox}[本节抓手]
+应用建模的核心不是“货物真的在运”，而是看问题有没有如下结构：
+\begin{enumerate}
+    \item 一端是“供给”；
+    \item 另一端是“需求”；
+    \item 中间的每一种匹配都有单位代价；
+    \item 总目标是让总代价最小。
+\end{enumerate}
+\end{keybox}
+
+\subsection{例题一：季度生产与季度交货的计划安排}
+某厂需在四个季度末分别交付若干台柴油机；每季度有生产能力上限，单位生产成本不同，若提前生产并跨季度交货，还要承担每台每季度$0.15$万元的储存维护费。
+
+\subsubsection{为什么它能转成运输问题}
+把“季度生产”看成\textbf{产地}，把“季度交货”看成\textbf{销地}：
+\begin{itemize}
+    \item 第$i$季度的生产能力就是供给量；
+    \item 第$j$季度的合同交货量就是需求量；
+    \item 第$i$季度生产、用于第$j$季度交货的单位成本，就是运输单价。
+\end{itemize}
+
+若$j<i$，即“后生产、先交货”，显然不可能，因此对应单价设为$M$；若总生产能力大于总需求，还可增加一个\textbf{假想销地}$D$吸收富余产能。
+
+\subsubsection{单位成本怎样写}
+若第$i$季度生产成本为$p_i$，每跨一个季度额外储存费为$h$，则
+\[
+c_{ij}=p_i+(j-i)h,\qquad j\ge i.
+\]
+课件据此得到四季度的成本矩阵，再转化成一个“产大于销”的运输问题。
+
+\subsubsection{课件给出的一个最优方案}
+课件给出的最优方案之一可概括为：
+\begin{itemize}
+    \item 第一季度生产$25$台，其中$10$台当季交货，$15$台留到第二季度交货；
+    \item 第二季度额外生产一部分供第三季度使用；
+    \item 第三季度充分生产，兼顾第三、四季度交货；
+    \item 第四季度按剩余需求补足。
+\end{itemize}
+
+这道题本质上是在做：\textbf{生产期与交付期之间的最小成本匹配}。
+
+\subsection{例题二：航运公司的空船调度}
+某航运公司承担固定航线运输任务，已知若干条航线的起点、终点与每日航班数，还给出各港口之间的航程天数。问题是：\textbf{至少要配备多少条船}。
+
+\subsubsection{先把总船数拆成两部分}
+课件把需要的船分成：
+\begin{enumerate}
+    \item \textbf{载货航程所需周转船只}；
+    \item \textbf{空船调度所需船只}。
+\end{enumerate}
+
+第一部分直接按“装货天数 + 航程天数 + 卸货天数”乘每日航班数统计。课件算得载货需要船只总数为
+\[
+91.
+\]
+
+\subsubsection{空船调度为什么也是运输问题}
+不同港口每天到达船只数与需要发出的船只数不一定相等，于是有的港口“空余”，有的港口“短缺”。把：
+\begin{itemize}
+    \item 空余港口当作\textbf{产地}；
+    \item 短缺港口当作\textbf{销地}；
+    \item 港口间空船航行天数当作\textbf{单位运价}；
+\end{itemize}
+就得到一个典型运输问题。
+
+课件得到的空船调度最优方案为：
+\[
+\text{最少需周转的空船数}=40.
+\]
+因此公司至少应配备船只总数为
+\[
+91+40=131.
+\]
+
+\begin{warnbox}[这道题最有价值的建模思想]
+它说明“运输问题”不一定真的是货物运输，也可以是：
+\begin{itemize}
+    \item 设备调度；
+    \item 空载回运；
+    \item 生产期与需求期匹配；
+    \item 储备与交付之间的时序分配。
+\end{itemize}
+只要结构上是“供给 $\to$ 需求”的最小代价匹配，就有机会转成运输问题。
+\end{warnbox}
+
+\subsection{例题三：多年造船计划}
+课件最后还给出一个连续三年交船的大型客货轮生产计划问题。它与季度柴油机问题本质相同，只是多了：
+\begin{itemize}
+    \item 正常生产与加班生产两类“供给来源”；
+    \item 年末库存要求；
+    \item 不同年份间的积压损失。
+\end{itemize}
+
+因此可把“正常产能、加班产能、期初库存”分别看成不同产地，把“各年交货、期末库存”看成不同销地，再按生产成本与积压成本填写单位运价表，最终继续用\textbf{伏格尔法 + 位势法 + 闭回路调整}求最优方案。
+
+\subsection{运输问题部分必须掌握的结论汇总}
+
+\begin{keybox}[考前速记版]
+\begin{enumerate}
+    \item 产销平衡运输问题模型一定会写：
+    \[
+    \min \sum_{i=1}^{m}\sum_{j=1}^{n}c_{ij}x_{ij}.
+    \]
+    \item 独立约束个数是\textbf{$m+n-1$}，因此基可行解通常有\textbf{$m+n-1$个数字格}；
+    \item 初始基可行解最常用两法：\textbf{最小元素法、伏格尔法}；
+    \item 运输问题是最小化，所以最优判据是：\textbf{所有空格检验数$\sigma_{ij}\ge 0$}；
+    \item 求检验数最常用\textbf{位势法}：先解$c_{ij}=u_i+v_j$，再算$\sigma_{ij}=c_{ij}-(u_i+v_j)$；
+    \item 若有负检验数，则取最负者入基，作闭回路调整；
+    \item 闭回路调整量$\theta$取带负号数字格中的最小值；
+    \item 若出现$\sigma_{ij}=0$的空格，则可能有\textbf{无穷多最优解}；
+    \item 若数字格不足$m+n-1$，要补\textbf{0}处理退化；
+    \item 产大于销加\textbf{假想销地}，销大于产加\textbf{假想产地}；
+    \item 很多生产-交货、库存-需求、空载调度问题都可以转成运输问题。
+\end{enumerate}
+\end{keybox}
+
+\begin{warnbox}[与目标规划部分的衔接]
+到这里，课程已经把“普通线性规划”“对偶理论”“灵敏度分析”“运输问题”这些经典内容串起来了。接下来进入目标规划时，重点将从“单一目标的最优”过渡到“\textbf{多目标按优先级求满意解}”。
+\end{warnbox}
+
+\newpage
+\section{目标规划的数学模型与建模规则}
+目标规划是在\textbf{线性规划}基础上发展出来的一类多目标决策方法。它不再只追求一个目标函数的极值，而是把“利润、产量、库存、设备利用率、加班、服务水平”等多个目标一起纳入考虑，并通过\textbf{优先等级 + 权系数 + 偏差变量}描述“哪些目标更重要、哪些偏离最不能接受”。
+
+\begin{keybox}[本节抓手]
+这一讲最关键的不是“算”，而是“\textbf{会不会把管理要求翻译成标准模型}”。建模时一定抓住四个关键词：
+\begin{enumerate}
+    \item \textbf{硬约束}：绝对不能违反的条件；
+    \item \textbf{软约束}：希望达到、允许偏离的目标；
+    \item \textbf{偏差变量}：记录“超出多少”或“少了多少”；
+    \item \textbf{优先因子}：决定先保哪一层目标，再顾哪一层目标。
+\end{enumerate}
+\end{keybox}
+
+\subsection{为什么仅靠线性规划还不够}
+线性规划默认只有\textbf{一个总目标}，例如利润最大、成本最小、时间最短；但在真实管理中，决策者往往同时希望：
+\begin{itemize}
+    \item 利润尽量高；
+    \item 资源尽量不超用；
+    \item 设备尽量充分利用；
+    \item 加班尽量少；
+    \item 某些产品的产量或销量至少达到计划指标。
+\end{itemize}
+
+这些目标之间通常存在冲突。例如利润想更高，可能意味着多耗原材料；设备想满负荷，可能意味着需要加班；销量想完成，可能导致库存上升。此时如果仍然只写一个目标函数，就会出现两个典型问题：
+\begin{enumerate}
+    \item \textbf{多个目标无法同时直接写进一个普通线性规划目标函数}；
+    \item \textbf{不同要求的轻重缓急无法体现}，而现实中往往是“先满足甲，再考虑乙”。
+\end{enumerate}
+
+\begin{warnbox}[目标规划与线性规划的根本区别]
+线性规划强调“\textbf{把某一个目标做到最好}”；目标规划强调“\textbf{按优先级尽量把多个目标做到满意}”。因此目标规划的目标函数通常不再直接写成利润、成本，而是写成对各类\textbf{偏差}的最小化。
+\end{warnbox}
+
+\subsection{目标规划的核心概念}
+
+\subsubsection{偏差变量：把“没达标”和“超指标”分开记录}
+对任意一个目标值$b$，若左端决策结果写成$f(x)$，则引入：
+\begin{itemize}
+    \item \textbf{正偏差变量}$d^+$：表示$f(x)$\textbf{超过}目标值$b$的部分；
+    \item \textbf{负偏差变量}$d^-$：表示$f(x)$\textbf{低于}目标值$b$的部分。
+\end{itemize}
+于是统一写成
+\[
+f(x)+d^- - d^+ = b,\qquad d^-,d^+\ge 0.
+\]
+
+这条式子一定要会反复使用，因为\textbf{几乎所有目标约束最后都要整理成这个标准形}。
+
+\begin{methodbox}[怎么看这条式子]
+\begin{enumerate}
+    \item 若$f(x)>b$，说明“超了”，此时通常$d^+>0,\ d^-=0$；
+    \item 若$f(x)<b$，说明“没达到”，此时通常$d^->0,\ d^+=0$；
+    \item 若$f(x)=b$，说明“刚好达到”，此时$d^-=d^+=0$。
+\end{enumerate}
+\end{methodbox}
+
+\begin{warnbox}[一个很容易忽略但很重要的细节]
+教材常说同一目标约束中有$d^+d^-=0$，也就是\textbf{不可能既超出又不足}。但在实际建立\textbf{线性}目标规划模型时，一般\textbf{不把这个乘积条件显式写入约束}，否则模型会变成非线性。由于目标函数会惩罚偏差，在最优解中同一目标约束下通常不会让二者同时为正。
+\end{warnbox}
+
+\subsubsection{绝对约束与目标约束}
+\begin{itemize}
+    \item \textbf{绝对约束（硬约束）}：必须严格满足，违反后该方案不可接受。例如原材料上限、非负约束、法律法规限制等；
+    \item \textbf{目标约束（软约束）}：希望尽量达到，允许偏离，但偏离需要在目标函数中受到惩罚。
+\end{itemize}
+
+因此目标规划不是把所有约束都“放软”，而是要先分清：
+\begin{enumerate}
+    \item 哪些条件\textbf{绝不能破}；
+    \item 哪些条件是\textbf{尽量做到}。
+\end{enumerate}
+
+\subsubsection{优先因子与权系数}
+若问题有多个目标，则先按重要程度分层，记优先因子为
+\[
+P_1 \gg P_2 \gg \cdots \gg P_K.
+\]
+它表示：
+\begin{itemize}
+    \item \textbf{$P_1$层目标最重要}，必须先比较这一层偏差；
+    \item 只有当高一层目标的优劣无法区分时，才去比较下一层；
+    \item 较低层目标的改善，\textbf{不能弥补}较高层目标的损失。
+\end{itemize}
+
+若同一层里有多个目标，则可再配上权系数$\omega_j$，用来比较\textbf{同一优先层内部}各目标的重要程度。
+
+\begin{keybox}[优先因子与权系数的分工]
+\begin{itemize}
+    \item \textbf{优先因子}$P_k$解决“先后次序”问题；
+    \item \textbf{权系数}$\omega_j$解决“同层轻重”问题。
+\end{itemize}
+考试中常见表述是：\textbf{优先等级不可比，同级目标可加权比较}。
+\end{keybox}
+
+\subsection{目标约束与目标函数如何构造}
+
+\subsubsection{统一标准式}
+若某个管理要求的目标值为$b$，左端表达式为$f(x)$，则先统一改写为
+\[
+f(x)+d^- - d^+ = b.
+\]
+之后再判断：\textbf{到底该惩罚$d^+$、惩罚$d^-$，还是二者都惩罚}。
+
+\subsubsection{三类最常见目标的惩罚规则}
+\begin{enumerate}
+    \item \textbf{要求恰好达到目标值}：$f(x)=b$
+    \[
+    \min f(d^++d^-)
+    \]
+    因为高了不行，低了也不行，所以两类偏差都要尽量压小。
+    \item \textbf{要求不超过目标值}：$f(x)\le b$
+    \[
+    \min f(d^+)
+    \]
+    因为真正“不被允许”的是超出目标值，所以只重点压\textbf{正偏差}$d^+$。
+    \item \textbf{要求不少于目标值}：$f(x)\ge b$
+    \[
+    \min f(d^-)
+    \]
+    因为真正“不被允许”的是达不到目标值，所以只重点压\textbf{负偏差}$d^-$。
+\end{enumerate}
+
+\begin{methodbox}[一眼判断该压哪一个偏差]
+\begin{itemize}
+    \item “\textbf{不超过、不大于、至多、上限}” $\Rightarrow$ 压$d^+$；
+    \item “\textbf{不少于、不低于、至少、下限}” $\Rightarrow$ 压$d^-$；
+    \item “\textbf{恰好、等于、尽量接近}” $\Rightarrow$ 压$d^-+d^+$。
+\end{itemize}
+\end{methodbox}
+
+\subsection{例题一：从线性规划过渡到目标规划}
+
+\subsubsection{问题背景}
+某工厂生产甲、乙两种产品，有关数据如下：
+
+\begin{center}
+\begin{tabularx}{0.78\textwidth}{YYYY}
+\toprule
+指标 & 产品甲 & 产品乙 & 拥有量 \\ 
+\midrule
+原材料(kg) & 2 & 1 & 11 \\
+设备台时 & 1 & 2 & 10 \\
+利润(元/件) & 8 & 10 & -- \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+若只考虑利润最大，则普通线性规划模型为
+\[
+\max z=8x_1+10x_2
+\]
+\[
+\text{s.t. }
+\begin{cases}
+2x_1+x_2\le 11,\\
+x_1+2x_2\le 10,\\
+x_1,x_2\ge 0.
+\end{cases}
+\]
+
+现在管理层进一步提出三项目标：
+\begin{enumerate}
+    \item 在原材料受严格限制的前提下，希望\textbf{产品乙产量不少于产品甲产量}；
+    \item 希望\textbf{设备台时尽量充分利用，但不希望加班}；
+    \item 希望\textbf{利润不少于56元}。
+\end{enumerate}
+
+\subsubsection{先区分硬约束和软约束}
+\begin{itemize}
+    \item \textbf{硬约束}：原材料供应受严格限制，因此
+    \[
+    2x_1+x_2\le 11
+    \]
+    必须保留为绝对约束；
+    \item \textbf{软约束1}：产品乙不少于产品甲，即
+    \[
+    x_2\ge x_1 \quad \Longleftrightarrow \quad x_1-x_2\le 0;
+    \]
+    \item \textbf{软约束2}：设备台时希望刚好接近$10$小时，即
+    \[
+    x_1+2x_2 \approx 10;
+    \]
+    \item \textbf{软约束3}：利润希望不少于$56$元，即
+    \[
+    8x_1+10x_2\ge 56.
+    \]
+\end{itemize}
+
+\subsubsection{逐条写出目标约束}
+\begin{enumerate}
+    \item 对目标“产品乙不少于产品甲”：
+    \[
+    x_1-x_2+d_1^- - d_1^+=0.
+    \]
+    这里真正不希望发生的是$x_1-x_2>0$，也就是产品甲产量高于产品乙，因此应惩罚\textbf{正偏差}$d_1^+$。
+
+    \item 对目标“设备台时尽量用满但不加班”：
+    \[
+    x_1+2x_2+d_2^- - d_2^+=10.
+    \]
+    这里$d_2^-$表示设备\textbf{未充分利用}，$d_2^+$表示\textbf{超出10小时而加班}。题目强调“靠近10且不希望加班”，课件中采用对二者都进行惩罚的方式，因此记为$d_2^-+d_2^+$。
+
+    \item 对目标“利润不少于56元”：
+    \[
+    8x_1+10x_2+d_3^- - d_3^+=56.
+    \]
+    真正不希望的是利润\textbf{低于}56元，所以应惩罚\textbf{负偏差}$d_3^-$。
+\end{enumerate}
+
+\subsubsection{按优先级构造目标函数}
+题目说明三项目标的重要程度依次递减，因此赋予
+\[
+P_1 \gg P_2 \gg P_3.
+\]
+于是目标函数写为
+\[
+\min z=P_1d_1^+ + P_2(d_2^-+d_2^+) + P_3d_3^-.
+\]
+
+完整模型为
+\[
+\min z=P_1d_1^+ + P_2(d_2^-+d_2^+) + P_3d_3^-
+\]
+\[
+\text{s.t. }
+\begin{cases}
+2x_1+x_2\le 11,\\
+x_1-x_2+d_1^- - d_1^+=0,\\
+x_1+2x_2+d_2^- - d_2^+=10,\\
+8x_1+10x_2+d_3^- - d_3^+=56,\\
+x_1,x_2,d_i^-,d_i^+\ge 0,\quad i=1,2,3.
+\end{cases}
+\]
+
+\begin{warnbox}[本题最容易写错的地方]
+\begin{enumerate}
+    \item “产品乙不少于产品甲”应转成$x_1-x_2\le 0$，所以要压的是$d_1^+$，不是$d_1^-$；
+    \item “利润不少于56元”是下限要求，所以要压的是$d_3^-$；
+    \item “设备尽量用满且不加班”本质上是“尽量接近10”，因此这类目标通常写成同时压$d_2^-+d_2^+$。
+\end{enumerate}
+\end{warnbox}
+
+\subsubsection{建模后的管理学解释}
+这个模型体现的是一种\textbf{按层决策}的思想：
+\begin{enumerate}
+    \item 第一层先保证产品结构尽量符合市场判断，即尽量不出现“甲比乙多”的情况；
+    \item 第二层在第一层基础上，再尽量把设备台时用得合适，既不闲置过多，也不希望加班；
+    \item 第三层才去关心利润是否达到$56$元这一计划指标。
+\end{enumerate}
+
+也就是说，若某个方案利润更高，但会破坏第一层更重要的目标，那么它\textbf{不能}被认为更优。这正是目标规划与普通线性规划最本质的差异。
+
+\subsection{例题二：带多层目标与同层权数的综合建模}
+
+\subsubsection{问题背景}
+某电器公司生产唱机与录音机，两类产品都需要经过车间$A$、$B$装配。数据如下：
+
+\begin{center}
+\begin{tabularx}{0.92\textwidth}{XYYYY}
+\toprule
+项目品种 & $A$车间工时(时/台) & $B$车间工时(时/台) & 库存费用(元/台月) & 利润(元/台) \\
+\midrule
+唱机 & 2 & 1 & 50 & 250 \\
+录音机 & 1 & 3 & 30 & 150 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+另外已知：
+\begin{itemize}
+    \item 每月可提供工时：$A$车间$180$小时，$B$车间$200$小时；
+    \item 单位工时生产费用：$A$车间$100$元/时，$B$车间$50$元/时，因此相关权数可按$2:1$处理；
+    \item 目标按重要性依次为：
+    \begin{enumerate}
+        \item 库存费用不超过$4600$元；
+        \item 每月销售唱机不少于$80$台；
+        \item 不使$A$、$B$车间停工；
+        \item $A$车间加班时间限制在$20$小时内；
+        \item 每月销售录音机不少于$100$台；
+        \item 两车间加班总量尽可能小。
+    \end{enumerate}
+\end{itemize}
+
+\subsubsection{决策变量与偏差变量设置}
+设
+\[
+x_1=\text{每月生产唱机数量},\qquad x_2=\text{每月生产录音机数量}.
+\]
+再为各项目标分别引入偏差变量$d_i^-,d_i^+$。
+
+\subsubsection{逐项目标翻译为标准式}
+\begin{enumerate}
+    \item \textbf{$P_1$：库存费用不超过$4600$元}
+    \[
+    50x_1+30x_2+d_1^- - d_1^+=4600.
+    \]
+    因为“不超过”是上限要求，所以压\textbf{正偏差}$d_1^+$。
+
+    \item \textbf{$P_2$：每月销售唱机不少于$80$台}
+    \[
+    x_1+d_2^- - d_2^+=80.
+    \]
+    因为“不少于”是下限要求，所以压\textbf{负偏差}$d_2^-$。
+
+    \item \textbf{$P_3$：不使$A$、$B$车间停工}
+    \[
+    2x_1+x_2+d_3^- - d_3^+=180,
+    \]
+    \[
+    x_1+3x_2+d_4^- - d_4^+=200.
+    \]
+    这里“不停工”意味着尽量不要低于现有工时，因此重点压的是\textbf{负偏差}$d_3^-,d_4^-$。又由于$A$、$B$车间单位工时费用比为$100:50=2:1$，故同层权数取$2:1$。
+
+    \item \textbf{$P_4$：$A$车间加班时间限制在$20$小时内}
+    \[
+    2x_1+x_2+d_5^- - d_5^+=200.
+    \]
+    这里$200=180+20$。因为“加班不超过20小时”本质是上限要求，所以压\textbf{正偏差}$d_5^+$。
+
+    \item \textbf{$P_5$：每月销售录音机不少于$100$台}
+    \[
+    x_2+d_6^- - d_6^+=100.
+    \]
+    所以压\textbf{负偏差}$d_6^-$。
+
+    \item \textbf{$P_6$：两车间加班总量尽可能小}
+    
+    停工对应前面的\textbf{负偏差}，那么加班就对应前面的\textbf{正偏差}。因此同样利用第3、4个工时方程中的正偏差表示加班量，并按费用比例赋权，得到惩罚项
+    \[
+    2d_3^+ + d_4^+.
+    \]
+\end{enumerate}
+
+\subsubsection{完整目标规划模型}
+由上述分析可得
+\[
+\min z=P_1d_1^+ + P_2d_2^- + P_3(2d_3^-+d_4^-) + P_4d_5^+ + P_5d_6^- + P_6(2d_3^+ + d_4^+)
+\]
+\[
+\text{s.t. }
+\begin{cases}
+50x_1+30x_2+d_1^- - d_1^+=4600,\\
+x_1+d_2^- - d_2^+=80,\\
+2x_1+x_2+d_3^- - d_3^+=180,\\
+x_1+3x_2+d_4^- - d_4^+=200,\\
+2x_1+x_2+d_5^- - d_5^+=200,\\
+x_2+d_6^- - d_6^+=100,\\
+x_1,x_2,d_i^-,d_i^+\ge 0,\quad i=1,2,\dots,6.
+\end{cases}
+\]
+
+\begin{methodbox}[这道题最有代表性的建模思路]
+\begin{enumerate}
+    \item 同一个业务量可以同时服务于\textbf{不同层目标}。例如$A$车间工时既对应“不停工”，又对应“加班不超过20小时”；
+    \item 同层多个目标之间可以用\textbf{权数}反映轻重，例如$A$车间与$B$车间按$2:1$比较；
+    \item “停工最少”和“加班最少”分别对应工时方程中的\textbf{负偏差}与\textbf{正偏差}，这一点非常值得记牢。
+\end{enumerate}
+\end{methodbox}
+
+\subsubsection{建议你在考场上的快速判断表}
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+文字表述 & 标准理解 & 应惩罚的偏差 \\
+\midrule
+不超过、至多、上限、控制在$\cdots$以内 & $f(x)\le b$ & $d^+$ \\
+不少于、不低于、至少、达到下限 & $f(x)\ge b$ & $d^-$ \\
+恰好、等于、尽量接近、尽量用满又不超 & $f(x)\approx b$ 或 $f(x)=b$ & $d^-+d^+$ \\
+减少闲置、减少停工 & 不希望$f(x)$低于目标值 & $d^-$ \\
+减少超用、减少加班、减少超支 & 不希望$f(x)$高于目标值 & $d^+$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{目标规划的一般数学模型}
+若共有$K$个目标约束、$L$个优先等级，则目标规划的一般形式可写为
+\[
+\min z=\sum_{l=1}^{L} P_l \sum_{k=1}^{K}\left(\omega_{lk}^- d_k^- + \omega_{lk}^+ d_k^+\right)
+\]
+\[
+\text{s.t. }
+\begin{cases}
+\sum_{j=1}^{n} c_{kj}x_j + d_k^- - d_k^+ = g_k,\quad k=1,2,\dots,K,\\
+\sum_{j=1}^{n} a_{ij}x_j \le (=,\ge) b_i,\quad i=1,2,\dots,m,\\
+x_j\ge 0,\quad j=1,2,\dots,n,\\
+d_k^-,d_k^+\ge 0,\quad k=1,2,\dots,K.
+\end{cases}
+\]
+
+其中：
+\begin{itemize}
+    \item $g_k$表示第$k$个目标值；
+    \item $P_l$表示第$l$层优先因子，满足$P_1\gg P_2\gg \cdots \gg P_L$；
+    \item $\omega_{lk}^-,\omega_{lk}^+$表示该层对正、负偏差的权重；
+    \item 第二组约束是仍需严格满足的\textbf{绝对约束}。
+\end{itemize}
+
+\begin{warnbox}[一般模型里最容易混淆的两件事]
+\begin{enumerate}
+    \item \textbf{目标约束}与\textbf{绝对约束}是并存的，不要把所有条件都写成带偏差变量的等式；
+    \item 目标函数中的系数不是普通线性规划中的“利润系数”，而是对\textbf{偏差不满意程度}的度量。
+\end{enumerate}
+\end{warnbox}
+
+\subsection{本节必须掌握的结论汇总}
+
+\begin{keybox}[考前速记版]
+\begin{enumerate}
+    \item 目标规划处理的是\textbf{多目标且有优先级}的决策问题；
+    \item 建模第一步一定是先区分\textbf{硬约束}和\textbf{软约束}；
+    \item 任一目标约束都要会写成
+    \[
+    f(x)+d^- - d^+=b;
+    \]
+    \item “不超过”压$d^+$，“不少于”压$d^-$，“恰好/接近”压$d^-+d^+$；
+    \item 优先因子满足\textbf{$P_1\gg P_2\gg \cdots$}，表示高层目标损失不能由低层收益弥补；
+    \item 同一优先层内部若有多个目标，可用\textbf{权系数}描述相对轻重；
+    \item 目标规划的目标函数本质上是\textbf{偏差最小化}，通常写成$\min z$；
+    \item 同一目标约束中的$d^+,d^-$在含义上不会同时为正，但建模时一般\textbf{不额外写乘积约束}；
+    \item 若题目文字里出现“停工最少”，往往对应压\textbf{负偏差}；若出现“加班最少、超支最少”，往往对应压\textbf{正偏差}；
+    \item 本讲核心是\textbf{会建模}，真正求解这些模型的方法将在后续“图解法”和“单纯形法”中继续展开。
+\end{enumerate}
+\end{keybox}
+
+\begin{warnbox}[与下一节内容的衔接]
+这一讲只是把目标规划的“\textbf{语言系统}”建立起来：什么是偏差变量、什么是目标约束、目标函数为什么写成偏差最小。下一讲开始，才会真正讨论：\textbf{模型建好以后，怎样用图解法判断各优先层目标的实现情况，并找到最终满意解}。
+\end{warnbox}
+
+\newpage
+\section{解目标规划的图解法}
+当目标规划只有两个决策变量时，可以像前面处理线性规划一样，在平面直角坐标系中直接观察“绝对约束形成的可行域”和“各级目标约束推进后的剩余区域”。这一节最重要的不是画图本身，而是要真正理解：\textbf{目标规划不是一次性找一个最优点，而是按优先级逐层缩小候选区域}。
+
+\begin{keybox}[本节抓手]
+\begin{enumerate}
+    \item 先画\textbf{绝对约束}，得到硬约束允许的可行域；
+    \item 再逐层处理\textbf{目标约束}，每次只看当前优先层；
+    \item 高层目标一旦确定了允许区域，后面各层\textbf{只能在这个缩小后的区域内继续选}；
+    \item 目标规划最后得到的常常不是唯一一点，而可能是一条线段、若干点，甚至一片区域，这些都叫\textbf{满意解}。
+\end{enumerate}
+\end{keybox}
+
+\subsection{图解法的核心思想}
+
+\subsubsection{为什么目标规划也能画图}
+若模型只有两个决策变量$x_1,x_2$，则：
+\begin{itemize}
+    \item 绝对约束仍然对应平面上的直线、半平面；
+    \item 每个目标约束写成
+    \[
+    f(x)+d^- - d^+=g
+    \]
+    后，在令$d^-=d^+=0$时，也对应一条“目标直线”；
+    \item 目标偏差变量$d^-,d^+$控制的，本质上是“这条直线向哪一侧平移更有利”。
+\end{itemize}
+
+因此，图解法不是重新发明一套工具，而是把“\textbf{偏差变量 + 优先级}”嵌入原来的几何分析里。
+
+\subsubsection{怎样判断目标直线朝哪边移动}
+设目标约束为
+\[
+f(x)+d^- - d^+=g.
+\]
+则：
+\begin{itemize}
+    \item 若压$d^+$，说明不希望$f(x)>g$，因此倾向保留$f(x)\le g$这一侧；
+    \item 若压$d^-$，说明不希望$f(x)<g$，因此倾向保留$f(x)\ge g$这一侧；
+    \item 若同时压$d^-+d^+$，说明希望尽量贴近$f(x)=g$，也就是尽量留在目标直线上。
+\end{itemize}
+
+\begin{methodbox}[图解法标准步骤]
+\begin{enumerate}
+    \item 先由绝对约束画出可行域$R$；
+    \item 对每个目标约束，先令$d_i^-=d_i^+=0$，画出相应直线；
+    \item 观察目标函数中当前优先层压的是哪类偏差，判断应朝哪一侧缩小区域；
+    \item 处理完第$1$层后，得到新区域$R_1$；处理完第$2$层后，得到更小区域$R_2$；依此类推；
+    \item 最终剩余区域中的点，就是按优先层次排序后的满意解。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{例1：与上一节同题的图解分析}
+
+\subsubsection{原模型回顾}
+上一节建模得到
+\[
+\min z=P_1d_1^+ + P_2(d_2^-+d_2^+) + P_3d_3^-,
+\qquad P_1\gg P_2\gg P_3,
+\]
+\[
+\text{s.t. }
+\begin{cases}
+2x_1+x_2\le 11,\\
+x_1-x_2+d_1^- - d_1^+=0,\\
+x_1+2x_2+d_2^- - d_2^+=10,\\
+8x_1+10x_2+d_3^- - d_3^+=56,\\
+x_1,x_2,d_i^-,d_i^+\ge 0,\quad i=1,2,3.
+\end{cases}
+\]
+
+\subsubsection{第一步：先找绝对约束可行域}
+这里只有一个绝对约束
+\[
+2x_1+x_2\le 11,\qquad x_1,x_2\ge 0.
+\]
+它在第一象限内形成一个三角形可行域。它的三个顶点分别是
+\[
+O(0,0),\qquad A\left(\frac{11}{2},0\right),\qquad B(0,11).
+\]
+
+这一步和普通线性规划完全一致。一定要先把“\textbf{硬约束地盘}”画出来，因为后面所有目标都只能在这个地盘里面讨论。
+
+\subsubsection{第二步：处理最高优先级P1目标}
+目标约束为
+\[
+x_1-x_2+d_1^- - d_1^+=0.
+\]
+当$d_1^-=d_1^+=0$时，对应直线
+\[
+x_1-x_2=0 \quad \Longleftrightarrow \quad x_1=x_2.
+\]
+
+由于目标函数中压的是$d_1^+$，所以我们最关心的是避免
+\[
+x_1-x_2>0,
+\]
+也就是避免“产品I多于产品II”。因此，优先保留的区域是
+\[
+x_1\le x_2.
+\]
+
+把它与原可行域相交，得到新的候选区域
+\[
+R_1=\{(x_1,x_2)\in R\mid x_1\le x_2\}.
+\]
+
+\begin{keybox}[这一层到底做了什么]
+第一层并没有直接告诉我们“最优点是谁”，它只是把所有$d_1^+>0$的方案淘汰掉，留下了所有能做到$d_1^+=0$的方案。因为高优先层的目标已经完全实现了，后面层次才有资格继续比较。
+\end{keybox}
+
+\subsubsection{第三步：处理第二优先级P2目标}
+目标约束为
+\[
+x_1+2x_2+d_2^- - d_2^+=10.
+\]
+因为压的是
+\[
+d_2^-+d_2^+,
+\]
+所以希望尽量贴近直线
+\[
+x_1+2x_2=10.
+\]
+
+这条直线与区域$R_1$相交成一条线段。先求两个端点：
+\begin{enumerate}
+    \item 与$x_1=x_2$联立：
+    \[
+    x_1+2x_1=10 \Longrightarrow 3x_1=10 \Longrightarrow x_1=x_2=\frac{10}{3}.
+    \]
+    记该点为
+    \[
+    D\left(\frac{10}{3},\frac{10}{3}\right).
+    \]
+    \item 与$y$轴联立，即$x_1=0$：
+    \[
+    2x_2=10 \Longrightarrow x_2=5.
+    \]
+    得到
+    \[
+    E(0,5).
+    \]
+\end{enumerate}
+
+于是第二层处理完后，剩余可选集合缩小为线段$DE$。这说明：
+\[
+d_1^+=0,\qquad d_2^-+d_2^+=0
+\]
+都可以同时实现。
+
+\subsubsection{第四步：处理第三优先级P3目标}
+第三个目标约束为
+\[
+8x_1+10x_2+d_3^- - d_3^+=56.
+\]
+由于压的是$d_3^-$，所以希望
+\[
+8x_1+10x_2\ge 56.
+\]
+
+现在不能再回到整个可行域去找，而必须只在线段$DE$上考察。将
+\[
+x_1+2x_2=10
+\]
+改写为
+\[
+x_2=\frac{10-x_1}{2},
+\]
+代入利润表达式得
+\[
+8x_1+10x_2
+=8x_1+10\cdot \frac{10-x_1}{2}
+=8x_1+50-5x_1
+=50+3x_1.
+\]
+
+因此
+\[
+8x_1+10x_2\ge 56
+\Longleftrightarrow
+50+3x_1\ge 56
+\Longleftrightarrow
+x_1\ge 2.
+\]
+
+于是第三层最终留下的是线段
+\[
+GD,
+\]
+其中
+\[
+G(2,4),\qquad D\left(\frac{10}{3},\frac{10}{3}\right).
+\]
+
+\subsubsection{结果解释与结论}
+因此，这个目标规划问题的满意解不是单独一个点，而是整条线段
+\[
+\left\{(x_1,x_2)\mid x_1+2x_2=10,\ 2\le x_1\le \frac{10}{3}\right\}.
+\]
+
+在线段$GD$上，有：
+\[
+d_1^+=0,\qquad d_2^-+d_2^+=0,\qquad d_3^-=0,
+\]
+所以目标函数值达到
+\[
+z^*=0.
+\]
+
+\begin{warnbox}[为什么这里不是唯一解]
+目标规划的“最优”是按优先级逐层比较得到的\textbf{字典序最优}。只要两个方案在高优先层和低优先层的偏差表现完全一致，它们就都是满意解。这里线段$GD$上的点都能做到三层目标偏差都为零，因此都同样好。
+\end{warnbox}
+
+\subsection{做这类图解题时的固定思路}
+\begin{enumerate}
+    \item 先把题目中的“绝对约束”和“目标约束”分开，别一上来就全画；
+    \item 每个目标约束先画$d_i^-=d_i^+=0$时的目标直线；
+    \item 看目标函数究竟压的是$d_i^-$还是$d_i^+$，不要只看约束符号；
+    \item 每处理完一个优先层，都要明确写一句：“于是候选区域缩小为$\cdots$”；
+    \item 最后若得到线段或区域，不要强行挑一个点，应明确写“该线段上任一点均为满意解”。
+\end{enumerate}
+
+\newpage
+\section{解目标规划的单纯形法}
+当目标规划变量超过两个时，图解法就不再现实。这时我们仍然可以沿用单纯形法，但要对“最优准则”和“检验数的比较方式”做出适合目标规划的修改。
+
+\begin{keybox}[本节抓手]
+\begin{enumerate}
+    \item 目标规划通常写成\textbf{偏差最小化}，因此单纯形检验数的判定方向与最大化问题不同；
+    \item 检验数中往往含有多个优先因子$P_1,P_2,\dots$，比较时不是普通数值大小，而是\textbf{先比高层，再比低层}；
+    \item 目标规划的单纯形法，本质上是\textbf{带有字典序优先级的单纯形法}。
+\end{enumerate}
+\end{keybox}
+
+\subsection{目标规划单纯形法与普通单纯形法的区别}
+
+\subsubsection{最优性判别为什么改成检验数非负}
+普通线性规划里，我们常见的是最大化模型，因此常用“检验数都不再改善”为停机标准。目标规划通常写成
+\[
+\min z,
+\]
+所以在单纯形表中采用的最优准则变为
+\[
+c_j-z_j\ge 0,\qquad \forall j.
+\]
+
+也就是说，只要某个非基变量的检验数仍然在“当前优先层”上呈负值，就说明它入基后还能继续减少目标偏差，因此还不能停。
+
+\subsubsection{为什么检验数要按优先层逐行比较}
+若目标函数写成
+\[
+\min z=P_1Q_1+P_2Q_2+\cdots+P_KQ_K,\qquad P_1\gg P_2\gg \cdots \gg P_K,
+\]
+则某个检验数可以理解成
+\[
+c_j-z_j=a_{1j}P_1+a_{2j}P_2+\cdots+a_{Kj}P_K.
+\]
+
+由于$P_1\gg P_2\gg \cdots$，所以比较两个检验数时：
+\begin{enumerate}
+    \item 先比较$P_1$对应系数；
+    \item 若相同，再比较$P_2$对应系数；
+    \item 依此类推，直到分出优先级高低。
+\end{enumerate}
+
+这正是“高层目标绝不能被低层补偿”的算法表达。
+
+\subsection{单纯形法的运算步骤}
+\begin{methodbox}[目标规划单纯形法步骤]
+\begin{enumerate}
+    \item 先把模型化成标准型，所有约束写成等式，并引入必要的松弛变量、偏差变量；
+    \item 建立初始单纯形表，把检验数按优先因子分成$K$行；
+    \item 从第$1$优先层开始检查检验数：若当前行存在负检验数，则选取其中最不利者对应变量入基；
+    \item 按最小比值法确定出基变量；若比值并列，优先让高优先层相关变量出基；
+    \item 进行基变换，更新单纯形表；
+    \item 若当前优先层已无负检验数，则转向下一优先层继续检查；
+    \item 当所有优先层都不存在负检验数时，停止计算，此时得到满意解。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{例1：继续用上一节的目标规划模型说明}
+
+\subsubsection{化为标准型}
+在绝对约束
+\[
+2x_1+x_2\le 11
+\]
+中引入松弛变量$x_s\ge 0$，得
+\[
+2x_1+x_2+x_s=11.
+\]
+
+于是标准型为
+\[
+\min z=P_1d_1^+ + P_2(d_2^-+d_2^+) + P_3d_3^-,
+\]
+\[
+\text{s.t. }
+\begin{cases}
+2x_1+x_2+x_s=11,\\
+x_1-x_2+d_1^- - d_1^+=0,\\
+x_1+2x_2+d_2^- - d_2^+=10,\\
+8x_1+10x_2+d_3^- - d_3^+=56,\\
+x_1,x_2,x_s,d_i^-,d_i^+\ge 0,\quad i=1,2,3.
+\end{cases}
+\]
+
+初始可选基变量可以取
+\[
+x_s,\ d_1^-,\ d_2^-,\ d_3^-.
+\]
+
+\subsubsection{第一次换基：先看P1层，再看P2层}
+初始表检查$P_1$行时，没有出现需要改进的负检验数，因此说明第一层目标已经不能再改善了。这一点和图解法中的结论是完全一致的：我们可以做到
+\[
+d_1^+=0.
+\]
+
+接着看$P_2$行，此时出现负检验数，对应变量$x_2$应入基。按最小比值法比较后，由$d_2^-$出基，于是完成第一次换基。
+
+\begin{keybox}[这一轮换基的本质]
+它的意义不是“让$x_2$尽量大”，而是“在不破坏$P_1$层结果的前提下，让第二层偏差$d_2^-+d_2^+$尽量减小”。这一点一定要从目标偏差的角度去理解，而不是从变量数值大小去理解。
+\end{keybox}
+
+\subsubsection{第二次换基：继续改善P3层}
+在更新后的表中，前两层已经达到当前最优，继续检查到$P_3$层时，发现$x_1$对应的检验数仍可改善，于是令$x_1$入基。最小比值法给出的出基变量是$d_3^-$，完成第二次换基。
+
+换基结束后，得到一个满意解
+\[
+x_1^*=2,\qquad x_2^*=4.
+\]
+
+此时：
+\[
+d_1^+=0,\qquad d_2^-+d_2^+=0,\qquad d_3^-=0.
+\]
+因此它与图解法里得到的点$G(2,4)$一致。
+
+\subsubsection{为什么还会有别的满意解}
+在最终表中，非基变量$d_3^+$的检验数为零，这表示沿着某个方向继续移动，并不会恶化任何优先层的偏差水平。因此还存在其他满意解。继续进行一次零检验数换基，可以得到另一个满意解
+\[
+x_1^*=x_2^*=\frac{10}{3},
+\]
+这对应图解法中的点
+\[
+D\left(\frac{10}{3},\frac{10}{3}\right).
+\]
+
+所以，单纯形法与图解法得到的结果完全一致：满意解是一整条线段$GD$。
+
+\subsection{目标规划单纯形法的做题提示}
+\begin{enumerate}
+    \item 建表前先确认目标函数中每个偏差变量的系数属于哪一个优先层；
+    \item 判断入基变量时，先看高优先层的检验数行，别把低层负检验数抢先处理了；
+    \item 若某层无负检验数，不代表全题结束，只代表这一层已经不能再改善；
+    \item 最后若还有检验数为零的非基变量，往往意味着\textbf{存在多个满意解}；
+    \item 目标规划单纯形法的计算量不小，但考试最核心的是\textbf{会读检验数的优先结构，会解释每一步的管理含义}。
+\end{enumerate}
+
+\newpage
+\section{整数线性规划问题的提出}
+前面的线性规划默认变量可以连续取值，但在很多实际问题中，变量天然表示“台数、人数、箱数、是否选择”等离散量，这时分数解没有物理意义，于是就需要整数规划。
+
+\begin{keybox}[本节抓手]
+\begin{enumerate}
+    \item 整数规划的本质特征是：\textbf{某些变量必须取整数}；
+    \item 去掉整数限制后得到的线性规划称为\textbf{松弛问题}；
+    \item 松弛问题的解可以作为求整数解的重要参照，但\textbf{绝不能随意四舍五入}。
+\end{enumerate}
+\end{keybox}
+
+\subsection{整数规划的定义与分类}
+整数线性规划的一般形式可写为
+\[
+\min (\max)\ z=CX
+\]
+\[
+\text{s.t. }
+\begin{cases}
+AX\le (=,\ge) b,\\
+x_j\ge 0,\\
+x_j\in \mathbb{Z}\quad (\text{对某些或全部}j).
+\end{cases}
+\]
+
+根据整数变量的范围，可分为：
+\begin{enumerate}
+    \item \textbf{纯整数规划}：全部决策变量都要求为整数；
+    \item \textbf{混合整数规划}：只有部分变量要求为整数，其他变量可连续；
+    \item \textbf{0-1规划}：变量只允许取$0$或$1$，是整数规划中特别重要的一类。
+\end{enumerate}
+
+\subsection{为什么不能把线性规划解直接取整}
+
+\subsubsection{例：集装箱装运问题}
+设
+\[
+x_1=\text{甲货物装运箱数},\qquad x_2=\text{乙货物装运箱数},
+\]
+则模型可写为
+\[
+\max z=20x_1+10x_2
+\]
+\[
+\text{s.t. }
+\begin{cases}
+5x_1+4x_2\le 24,\\
+2x_1+5x_2\le 13,\\
+x_1,x_2\ge 0,\quad x_1,x_2\in \mathbb{Z}.
+\end{cases}
+\]
+
+\subsubsection{先解其线性规划松弛}
+去掉整数约束后，得到连续型线性规划。其最优解为
+\[
+x_1=4.8,\qquad x_2=0,\qquad z=96.
+\]
+
+但这个解不是整数解，因此对原整数规划来说不可行。
+
+\subsubsection{为什么取整会出错}
+\begin{enumerate}
+    \item 若把$4.8$向上取整成$5$，得到$(5,0)$，则
+    \[
+    5\times 5+4\times 0=25>24,
+    \]
+    不满足体积约束，所以根本不可行；
+    \item 若把$4.8$向下取整成$4$，得到$(4,0)$，虽然可行，但目标值只有
+    \[
+    z=80,
+    \]
+    并不一定最优；
+    \item 实际检查整数可行点可以发现，方案
+    \[
+    (x_1,x_2)=(4,1)
+    \]
+    可行，且
+    \[
+    z=20\times 4+10\times 1=90,
+    \]
+    比$(4,0)$更优。
+\end{enumerate}
+
+\begin{warnbox}[这道题给我们的根本教训]
+整数规划里，“先解连续模型再取整”最多只能作为\textbf{猜测}，绝不是严格算法。因为取整后可能：
+\begin{enumerate}
+    \item 变成不可行解；
+    \item 虽然可行，但错过真正最优的整数点。
+\end{enumerate}
+\end{warnbox}
+
+\subsection{松弛问题在整数规划中的作用}
+虽然不能直接取整，但线性规划松弛仍然非常重要，因为它给出了：
+\begin{enumerate}
+    \item 一个容易求得的参考解；
+    \item 可用于分支定界法中的\textbf{上界或下界}；
+    \item 可用于割平面法中构造新约束的出发点。
+\end{enumerate}
+
+对最大化整数规划，有
+\[
+z_{\text{IP}}^*\le z_{\text{LP}}^*;
+\]
+对最小化整数规划，则有
+\[
+z_{\text{IP}}^*\ge z_{\text{LP}}^*.
+\]
+
+这是因为整数规划的可行集只是松弛问题可行集的一个子集。
+
+\begin{keybox}[本节必须记住的三个判断]
+\begin{enumerate}
+    \item 整数规划的可行域是\textbf{离散点集}，不再是连续多面体内部的整块区域；
+    \item 松弛问题最优值对原整数规划提供\textbf{界}，但不一定可行；
+    \item 以后所有整数规划算法，几乎都绕不开“先解松弛问题，再逐步逼近整数解”的思想。
+\end{enumerate}
+\end{keybox}
+
+\newpage
+\section{分支定界法}
+分支定界法是求解整数规划最经典的方法之一。它把“找最优整数解”变成了“不断细分问题并利用界进行剪枝”的过程。它的核心优点在于：\textbf{并不需要枚举所有整数点，只考察一部分有希望的分支即可}。
+
+\begin{keybox}[本节抓手]
+\begin{enumerate}
+    \item “分支”是把整数要求拆成更小的子问题；
+    \item “定界”是用松弛问题最优值给每个子问题贴上上界或下界；
+    \item “剪枝”是把不可能产生更优整数解的分支及时删除。
+\end{enumerate}
+\end{keybox}
+
+\subsection{分支定界法的基本思想}
+以最大化整数规划为例：
+\begin{enumerate}
+    \item 先求原问题的线性规划松弛，得到根节点；
+    \item 若根节点最优解已是整数，则计算结束；
+    \item 若根节点最优解含分数变量，则任选一个非整数变量$x_k=v$，构造两个子问题：
+    \[
+    x_k\le \lfloor v\rfloor,\qquad x_k\ge \lfloor v\rfloor+1;
+    \]
+    \item 对两个子问题分别求松弛问题最优值，这些值构成各节点的\textbf{上界}；
+    \item 一旦某个节点出现整数可行解，就得到一个当前最优整数值，称为\textbf{下界}或当前最好可行值；
+    \item 若某节点的上界不超过当前下界，则该分支不可能再产生更优整数解，可直接剪掉。
+\end{enumerate}
+
+对最小化问题，上下界方向正好相反：松弛问题给下界，当前整数可行解给上界。
+
+\subsection{分支定界法的三种停机/剪枝情形}
+\begin{enumerate}
+    \item \textbf{节点松弛无可行解}：该分支直接剪去；
+    \item \textbf{节点松弛最优解已是整数解}：该节点可以作为候选最优整数解保留，但不再向下分支；
+    \item \textbf{节点的界已经不可能优于当前最好整数解}：该分支直接剪去。
+\end{enumerate}
+
+\subsection{例：继续用集装箱装运问题说明}
+原整数规划为
+\[
+\max z=20x_1+10x_2
+\]
+\[
+\text{s.t. }
+\begin{cases}
+5x_1+4x_2\le 24,\\
+2x_1+5x_2\le 13,\\
+x_1,x_2\ge 0,\quad x_1,x_2\in \mathbb{Z}.
+\end{cases}
+\]
+
+\subsubsection{第一步：求根节点松弛解}
+松弛问题最优解为
+\[
+(x_1,x_2)=(4.8,0),\qquad z=96.
+\]
+因为这是最大化问题，所以
+\[
+UB=96
+\]
+是原整数规划最优值的一个上界。
+
+\subsubsection{第二步：选一个非整数变量分支}
+此时$x_1=4.8$不是整数，于是可按
+\[
+x_1\le 4,\qquad x_1\ge 5
+\]
+进行分支，得到两个子问题。
+
+\subsubsection{第三步：分析分支x1大于等于5}
+若$x_1\ge 5$，则由体积约束
+\[
+5x_1+4x_2\le 24
+\]
+立刻得到
+\[
+5x_1\le 24,
+\]
+这与$x_1\ge 5$矛盾，因此该节点\textbf{无可行解}，可直接剪枝。
+
+\subsubsection{第四步：分析分支x1小于等于4}
+在条件$x_1\le 4$下重新求解松弛问题。由于目标函数中$x_1$的利润系数更高，且$x_1=4$可行，此时最优解会落在
+\[
+(x_1,x_2)=(4,1),
+\]
+它恰好已经是整数解，目标值为
+\[
+z=90.
+\]
+于是我们得到了一个整数可行解，下界更新为
+\[
+LB=90.
+\]
+
+\subsubsection{第五步：结束判定}
+此时其余分支已经全部被剪掉或处理完：
+\begin{itemize}
+    \item 分支$x_1\ge 5$无可行解；
+    \item 分支$x_1\le 4$已给出整数解$z=90$。
+\end{itemize}
+
+因此原问题最优整数解就是
+\[
+(x_1^*,x_2^*)=(4,1),\qquad z^*=90.
+\]
+
+\begin{methodbox}[这道例题的思维路线]
+\begin{enumerate}
+    \item 先用连续解给出“理论最好可能达到多少”；
+    \item 发现连续解不是整数后，不是去取整，而是去“分家”；
+    \item 每分出一个子问题，都先看它的松弛值值不值得继续；
+    \item 一旦某条分支直接给出整数解，就把它当作“当前最好”去卡住其他分支。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{考试中做分支定界题的固定模板}
+\begin{enumerate}
+    \item 写清楚原问题的松弛问题最优解与目标值；
+    \item 明确说明这是最大化还是最小化，并指出当前界的方向；
+    \item 选取一个非整数变量分支，写出两个互补约束；
+    \item 对每个子问题说明是“无可行解”“得到整数解”还是“还需继续分支”；
+    \item 每一轮都更新当前最好整数解对应的界；
+    \item 最后一定要写“由于其余分支均被剪去，故当前整数解为全局最优解”。
+\end{enumerate}
+
+\newpage
+\section{割平面法}
+割平面法的思路与分支定界法不同。分支定界法是把原可行域拆成几块逐一筛选；割平面法则是\textbf{不断增加新的线性约束，把当前的分数最优点切掉，但不切掉任何整数可行点}。录音里老师反复强调的正是这一点：\textbf{“只割分数点，不伤整数点”}。
+
+\begin{keybox}[本节抓手]
+\begin{enumerate}
+    \item 先解松弛问题，若最优解非整数，则在最终单纯形表中找割；
+    \item 割平面的目标是排除当前分数最优解，同时保留所有整数可行解；
+    \item 加入割后，常常继续用\textbf{对偶单纯形法}从原表出发修正。
+\end{enumerate}
+\end{keybox}
+
+\subsection{几何直观：为什么“割”有用}
+若松弛问题最优点是一个分数点，而真正整数最优解在附近某个整数顶点上，那么我们希望加一条新约束，使得：
+\begin{enumerate}
+    \item 当前分数点被排除到新可行域之外；
+    \item 所有整数可行点仍留在新可行域中；
+    \item 新可行域变小，新的松弛最优点更接近整数最优解。
+\end{enumerate}
+
+从图形上看，就是拿一把“刀”把分数最优点削掉。录音里老师先用二维图解释，就是为了帮助理解这个动作的本质。
+
+\subsection{Gomory割的代数来源}
+设在松弛问题最优单纯形表中，有某个基变量对应的行写成
+\[
+x_B=\bar b-\sum_{j}\bar a_jx_j,
+\]
+其中当前基变量值$\bar b$不是整数，而所有变量在原整数规划中都要求取整数。
+
+把每个系数和常数项都拆成“整数部分 + 非负真分数部分”的形式：
+\[
+\bar b=\lfloor \bar b\rfloor + f_0,\qquad 0<f_0<1,
+\]
+\[
+\bar a_j=\lfloor \bar a_j\rfloor + f_j,\qquad 0\le f_j<1.
+\]
+
+这里一定要特别注意：\textbf{负数也按向下取整的方式拆}。例如
+\[
+-\frac14=-1+\frac34,\qquad -\frac74=-2+\frac14.
+\]
+录音里老师专门举这些负分数例子，就是为了说明“分数部分”必须始终落在$[0,1)$里。
+
+\subsubsection{Gomory割的标准形式}
+由上述分解可以构造出割平面
+\[
+\sum_j f_jx_j\ge f_0.
+\]
+
+这条约束有两个关键性质：
+\begin{enumerate}
+    \item 对当前松弛最优解，它通常被违反，因此能把当前分数点切掉；
+    \item 对所有整数可行解，它都成立，因此不会误伤真正的整数解。
+\end{enumerate}
+
+\subsection{为什么这条割不会切掉整数解}
+将原行改写后，可以得到“左边是整数，右边也必须为整数”的结构。若$x_j$都取整数，则左边整体是整数；于是右边的分数部分也必须被抵消掉。由此推出
+\[
+\sum_j f_jx_j
+\]
+不可能比$f_0$更小，否则右边将保留一个无法消掉的真分数，这与“等式左右都应是整数”矛盾。因此整数解必满足
+\[
+\sum_j f_jx_j\ge f_0.
+\]
+
+\begin{methodbox}[录音里这部分想让你真正理解的点]
+老师不是要你机械背公式，而是要你理解：
+\begin{enumerate}
+    \item 为什么要把每个系数拆成“整数部分 + 真分数部分”；
+    \item 为什么负分数也能这样拆，而且真分数部分仍然取正；
+    \item 为什么一旦变量都取整数，右边的真分数就必须被左边的真分数部分“补齐”。
+\end{enumerate}
+把这三点想通，Gomory割的公式就不再是死记硬背。
+\end{methodbox}
+
+\subsection{割平面法的计算流程}
+\begin{enumerate}
+    \item 去掉整数约束，先解原问题的线性规划松弛；
+    \item 若所得最优解已是整数，则结束；
+    \item 否则在最终单纯形表中选一行右端项为分数的基变量行；
+    \item 从该行构造Gomory割，并把它作为新约束加入模型；
+    \item 为新约束加松弛变量，形成新的单纯形表；
+    \item 通常此时原表呈“对偶可行、原不可行”的形态，因此继续使用\textbf{对偶单纯形法}求新松弛最优解；
+    \item 若新最优解仍非整数，则继续加割，直到得到整数解。
+\end{enumerate}
+
+\subsection{分支定界法与割平面法的区别}
+\begin{center}
+\begin{tabularx}{0.95\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+比较维度 & 分支定界法 & 割平面法 \\
+\midrule
+基本动作 & 把问题分成若干子问题 & 给原问题不断加新约束 \\
+核心工具 & 上下界与剪枝 & 割平面与单纯形表 \\
+几何理解 & 把可行域拆开搜索 & 直接削掉分数最优点 \\
+计算特点 & 树形搜索过程明显 & 依赖单纯形表代数结构 \\
+与前面章节联系 & 借助线性规划松弛给界 & 常与对偶单纯形法紧密结合 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{warnbox}[做题时的一个常见误区]
+割平面法里加的约束不是随便画一刀，而是必须满足“\textbf{切掉当前分数点，但保留所有整数点}”。如果新约束把某些整数可行点也切掉了，那就不是合法的割。
+\end{warnbox}
+
+\newpage
+\section{0-1型整数规划}
+0-1规划是整数规划中最灵活、最常见的一类。它的力量不在于数值运算本身，而在于它能把“选或不选、做或不做、满足哪个条件、两个条件能否同时成立”等逻辑关系翻译成线性约束。
+
+\begin{keybox}[本节抓手]
+\begin{enumerate}
+    \item 0-1变量的核心含义是“是/否、选/不选、开/关”；
+    \item 真正难点不是求解，而是\textbf{把文字逻辑翻译成线性约束}；
+    \item 一道0-1规划题，往往考的就是你有没有把业务含义和约束方向对应对。
+\end{enumerate}
+\end{keybox}
+
+\subsection{0-1变量的基本含义}
+若变量$x$只允许取
+\[
+0\ \text{或}\ 1,
+\]
+则可记为
+\[
+x\in\{0,1\}.
+\]
+它也可等价地写成
+\[
+0\le x\le 1,\qquad x\in\mathbb{Z}.
+\]
+
+通常约定：
+\begin{itemize}
+    \item $x=1$表示“选择、发生、启用、建设、安排”；
+    \item $x=0$表示“不选、不发生、不启用、不建设、不安排”。
+\end{itemize}
+
+\subsection{一般整数变量也可用0-1变量表示}
+若某变量$x$可取
+\[
+0,1,\dots,10,
+\]
+则可以借助二进制展开写成
+\[
+x=y_1+2y_2+4y_3+8y_4,\qquad y_i\in\{0,1\}.
+\]
+
+这样，原来的整数变量问题可以转化成更标准的0-1规划。这里的思维本质是：\textbf{用若干个“开关”组合出不同整数值}。
+
+\subsection{0-1规划最常见的建模模板}
+
+\subsubsection{模板1：至多选一个}
+若方案$1,2,\dots,m$中至多选一个，则
+\[
+\sum_{i=1}^{m}x_i\le 1,\qquad x_i\in\{0,1\}.
+\]
+
+\subsubsection{模板2：至少选一个}
+若至少选一个，则
+\[
+\sum_{i=1}^{m}x_i\ge 1.
+\]
+
+\subsubsection{模板3：恰好选一个}
+若恰好选一个，则
+\[
+\sum_{i=1}^{m}x_i=1.
+\]
+
+\subsubsection{模板4：互相排斥}
+若两个方案不能同时发生，则
+\[
+x_1+x_2\le 1.
+\]
+
+\subsubsection{模板5：相互依赖或蕴含}
+若“选A就必须选B”，则
+\[
+x_A\le x_B.
+\]
+因为当$x_A=1$时，必推出$x_B=1$；而当$x_A=0$时，对$x_B$没有限制。
+
+\subsubsection{模板6：固定费用模型}
+若连续变量$q$只有在“开工/启用”时才能取正值，设$y\in\{0,1\}$表示是否启用，则常写成
+\[
+q\le My,
+\]
+并在目标函数里加入固定费用
+\[
+Fy+cq.
+\]
+其中$M$是足够大的常数。这样：
+\begin{itemize}
+    \item 若$y=0$，则$q\le 0$，即$q=0$；
+    \item 若$q>0$，则必有$y=1$。
+\end{itemize}
+
+\subsubsection{模板7：二选一约束（Either-Or）}
+若两个约束组只能有一个生效，可引入二进制变量$y$，借助大$M$法写成
+\[
+a^\top x\le b+My,
+\]
+\[
+c^\top x\le d+M(1-y),
+\]
+其中$y\in\{0,1\}$。
+
+解释如下：
+\begin{itemize}
+    \item 当$y=0$时，第一组约束保留，第二组因加上$M$而变得宽松；
+    \item 当$y=1$时，第二组约束保留，第一组变得宽松。
+\end{itemize}
+
+录音里老师讲运输方式二选一时，强调的就是这个思想：\textbf{用一个0-1变量去切换“哪一组约束当前起作用”}。
+
+\subsection{读题时如何快速识别要不要用0-1变量}
+题目中若出现以下措辞，通常都应优先想到0-1建模：
+\begin{itemize}
+    \item 是否建设、是否选址、是否采用某方案；
+    \item 至多、至少、恰好选择若干个项目；
+    \item 若选择甲则必须选择乙；
+    \item 甲乙不能同时发生；
+    \item 车运与船运二者择一；
+    \item 开机就有固定成本，不开机就不产出。
+\end{itemize}
+
+\begin{methodbox}[做0-1规划题的标准思路]
+\begin{enumerate}
+    \item 先问自己：题里有没有“选/不选”的判断；
+    \item 若有，就定义0-1变量，并明确$1$和$0$分别表示什么；
+    \item 再逐句翻译文字条件，优先写出“数量约束”和“逻辑约束”；
+    \item 最后再把收益、成本、投资等写进目标函数；
+    \item 检查每条约束是否真的对应题意，尤其注意“大$M$方向”是否写反。
+\end{enumerate}
+\end{methodbox}
+
+\newpage
+\section{指派问题}
+指派问题可以看成0-1规划的一个非常漂亮的特例。它研究的是：\textbf{谁去做哪件事，才能使总成本最小或总效率最高}。由于结构特殊，除了直接建成0-1模型外，还可以用专门的匈牙利法高效求解。
+
+\begin{keybox}[本节抓手]
+\begin{enumerate}
+    \item 指派问题的本质是“一人做一项，一项只给一人”；
+    \item 它既是0-1规划的特例，也可视作运输问题的特例；
+    \item 匈牙利法的关键不是暴力试，而是通过行减、列减制造尽可能多的零元素。
+\end{enumerate}
+\end{keybox}
+
+\subsection{数学模型}
+设有$n$个人、$n$项任务，$c_{ij}$表示第$i$个人完成第$j$项任务的成本（或时间）。定义
+\[
+x_{ij}=
+\begin{cases}
+1,& \text{第}i\text{个人被指派做第}j\text{项任务},\\
+0,& \text{否则}.
+\end{cases}
+\]
+
+则最小化型指派问题写为
+\[
+\min z=\sum_{i=1}^{n}\sum_{j=1}^{n} c_{ij}x_{ij}
+\]
+\[
+\text{s.t. }
+\begin{cases}
+\sum_{j=1}^{n}x_{ij}=1,\qquad i=1,2,\dots,n,\\
+\sum_{i=1}^{n}x_{ij}=1,\qquad j=1,2,\dots,n,\\
+x_{ij}\in\{0,1\}.
+\end{cases}
+\]
+
+第一组约束表示“每个人恰好分配一项任务”，第二组约束表示“每项任务恰好分配给一个人”。
+
+\subsection{指派问题的两个重要性质}
+\begin{enumerate}
+    \item 从某一行所有元素都减去同一个常数，不改变最优指派方案；
+    \item 从某一列所有元素都减去同一个常数，也不改变最优指派方案。
+\end{enumerate}
+
+因此，匈牙利法可以放心地做“行减、列减”操作，而不担心改坏答案。
+
+\subsection{匈牙利法的基本步骤}
+\begin{methodbox}[匈牙利法步骤]
+\begin{enumerate}
+    \item \textbf{行减}：每一行都减去该行最小元素；
+    \item \textbf{列减}：再对新矩阵的每一列减去该列最小元素；
+    \item \textbf{试指派}：寻找$n$个互不同行、互不同列的独立零元素；
+    \item 若能找到$n$个独立零元素，则最优指派已经得到；
+    \item 若找不到，则用最少条直线覆盖全部零元素；
+    \item 找出未被覆盖元素中的最小值$\delta$，令所有未覆盖元素减去$\delta$，两条线交点处元素加上$\delta$，其余元素不变；
+    \item 重复“试指派”直到找到$n$个独立零元素。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{例：四人翻译四种文字}
+课件给出的时间矩阵为
+\[
+C=
+\begin{bmatrix}
+2 & 15 & 13 & 4\\
+10 & 4 & 14 & 15\\
+9 & 14 & 16 & 13\\
+7 & 8 & 11 & 9
+\end{bmatrix}.
+\]
+其中行分别表示甲、乙、丙、丁，列分别表示英、日、德、俄四项任务。
+
+\subsubsection{第一步：行减}
+各行最小值分别为
+\[
+2,\ 4,\ 9,\ 7.
+\]
+于是得到
+\[
+\begin{bmatrix}
+0 & 13 & 11 & 2\\
+6 & 0 & 10 & 11\\
+0 & 5 & 7 & 4\\
+0 & 1 & 4 & 2
+\end{bmatrix}.
+\]
+
+\subsubsection{第二步：列减}
+上式各列最小值分别为
+\[
+0,\ 0,\ 4,\ 2.
+\]
+继续列减，得到
+\[
+\begin{bmatrix}
+0 & 13 & 7 & 0\\
+6 & 0 & 6 & 9\\
+0 & 5 & 3 & 2\\
+0 & 1 & 0 & 0
+\end{bmatrix}.
+\]
+
+\subsubsection{第三步：寻找独立零元素}
+现在可以直接找出4个互不同行、互不同列的零元素：
+\[
+(1,4),\qquad (2,2),\qquad (3,1),\qquad (4,3).
+\]
+它们分别对应：
+\begin{itemize}
+    \item 甲做俄语；
+    \item 乙做日语；
+    \item 丙做英语；
+    \item 丁做德语。
+\end{itemize}
+
+因为已经找到$n=4$个独立零元素，所以这就是最优指派方案。
+
+\subsubsection{计算最优总时间}
+回到原时间矩阵，总代价为
+\[
+4+4+9+11=28.
+\]
+因此最优方案为
+\[
+\text{甲}\to R,\qquad
+\text{乙}\to J,\qquad
+\text{丙}\to E,\qquad
+\text{丁}\to G,
+\]
+最小总时间为
+\[
+z^*=28.
+\]
+
+\begin{keybox}[这个例题为什么做得这么顺]
+因为经过一次行减和一次列减后，就已经凑出了足够多的独立零元素，所以不需要再进行“最少直线覆盖 + 调整矩阵”的迭代。考试中若第一次就能找出$n$个独立零元素，应立刻结束，不要多做。
+\end{keybox}
+
+\subsection{指派题的几个常见变形}
+\begin{enumerate}
+    \item 若是\textbf{最大化效率}而不是最小化时间，可先用“大数减去各元素”把它转成最小化问题；
+    \item 若人数与任务数不相等，可通过增加\textbf{虚拟行}或\textbf{虚拟列}把矩阵补成方阵；
+    \item 若某人绝不能做某项任务，可将对应元素赋为一个\textbf{充分大的惩罚值}。
+\end{enumerate}
+
+\subsection{本章必须掌握的知识框架}
+\begin{keybox}[整数规划部分总回顾]
+\begin{enumerate}
+    \item 整数规划来自变量必须取整数的现实要求，不能简单靠线性规划解取整；
+    \item 线性规划松弛在整数规划里非常关键，它提供界，也提供后续算法的起点；
+    \item 分支定界法通过“分支 + 定界 + 剪枝”逐步定位最优整数解；
+    \item 割平面法通过增加合法割约束，把分数最优点切掉而保留整数点；
+    \item 0-1规划的重点是逻辑建模，尤其是选择、互斥、蕴含、固定费用、二选一约束；
+    \item 指派问题是0-1规划的结构化特例，最常用匈牙利法求解；
+    \item 真正会做题，不是只会写定义，而是能看题立刻判断：\textbf{该松弛、该分支、该加割、还是该设0-1变量。}
+\end{enumerate}
+\end{keybox}
+\end{document}

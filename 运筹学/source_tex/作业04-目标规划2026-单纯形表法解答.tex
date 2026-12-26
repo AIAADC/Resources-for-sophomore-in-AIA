@@ -1,0 +1,656 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifXeTeX
+\else
+  \errmessage{Please compile this document with XeLaTeX}
+\fi
+
+\usepackage[UTF8,scheme=plain,fontset=none]{ctex}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\setCJKmainfont{FandolSong-Regular}
+\setCJKsansfont{FandolHei-Regular}
+\setCJKmonofont{FandolFang-Regular}
+
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{array}
+\usepackage{graphicx}
+
+\geometry{left=2.0cm,right=2.0cm,top=2.2cm,bottom=2.2cm}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue
+}
+
+\definecolor{mainblue}{RGB}{28,78,128}
+\definecolor{lightblue}{RGB}{238,245,252}
+\definecolor{deepgreen}{RGB}{36,109,92}
+\definecolor{lightgreen}{RGB}{238,248,244}
+\definecolor{warmorange}{RGB}{191,98,4}
+\definecolor{lightorange}{RGB}{255,247,237}
+
+\tcbuselibrary{breakable,skins}
+\newtcolorbox{keybox}[1][]{
+  breakable,
+  colback=lightblue,
+  colframe=mainblue,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+\newtcolorbox{methodbox}[1][]{
+  breakable,
+  colback=lightgreen,
+  colframe=deepgreen,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+\newtcolorbox{warnbox}[1][]{
+  breakable,
+  colback=lightorange,
+  colframe=warmorange,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+
+\newenvironment{simplextable}[1]
+{\begingroup\scriptsize\setlength{\arraycolsep}{3pt}\[
+\begin{array}{#1}}
+{\end{array}
+\]\endgroup}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{运筹学作业解答}
+\fancyhead[R]{目标规划单纯形表法}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\titleformat{\section}{\Large\bfseries\color{mainblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{deepgreen}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{warmorange}}{\thesubsubsection}{0.8em}{}
+
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2.2em}
+
+\title{作业04：目标规划单纯形表法详细解答}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+本解答专门采用\textbf{目标规划的分层单纯形表法}。每一个优先级单独作为一个“阶段”处理：先优化高优先级目标，再把其最优值固定下来，继续优化下一优先级目标。
+\end{center}
+
+\begin{warnbox}[说明]
+\begin{enumerate}
+    \item 单纯形表法本质上处理的是\textbf{连续变量线性规划}。因此下文采用教材常规处理：将产量、车辆数视为\textbf{连续非负变量}。
+    \item 若题目必须要求整数解，则应在目标规划基础上再叠加整数规划方法，那已经超出本题的“单纯形表法”范围。
+    \item 记号约定：对目标约束
+    \[
+    f(x)+d^- - d^+=b,
+    \]
+    其中$d^-$表示“未达到目标值”的偏差，$d^+$表示“超过目标值”的偏差。
+\end{enumerate}
+\end{warnbox}
+
+\section{第1题：P128 第5.5题}
+
+\subsection{建立目标规划模型}
+设
+\[
+x_1=\text{每周装配洗衣机的台数},\qquad
+x_2=\text{每周装配烘干机的台数}.
+\]
+则各项目标可写为：
+
+\begin{enumerate}
+    \item 利润不低于$3500$元：
+    \[
+    50x_1+100x_2+d_1^- - d_1^+=3500.
+    \]
+    两边同除以$50$，得
+    \[
+    x_1+2x_2+d_1^- - d_1^+=70.
+    \]
+    第一优先级惩罚$d_1^-$。
+
+    \item 装配线尽量不要加班：
+    \[
+    x_1+x_2+d_2^- - d_2^+=90.
+    \]
+    第二优先级惩罚$d_2^+$。
+
+    \item 洗衣机和烘干机数量比例尽量保持为$3:2$：
+    \[
+    2x_1-3x_2+d_3^- - d_3^+=0.
+    \]
+    第三优先级同时惩罚$d_3^-+d_3^+$。
+
+    \item 洗衣机数量尽量满足市场需求$80$台：
+    \[
+    x_1+d_4^- - d_4^+=80.
+    \]
+    第四优先级惩罚$d_4^-$。
+\end{enumerate}
+
+因此模型为
+\[
+\min Z=P_1d_1^- + P_2d_2^+ + P_3(d_3^-+d_3^+) + P_4d_4^-,
+\]
+\[
+\text{s.t. }
+\begin{cases}
+x_1+2x_2+d_1^- - d_1^+=70,\\
+x_1+x_2+d_2^- - d_2^+=90,\\
+2x_1-3x_2+d_3^- - d_3^+=0,\\
+x_1+d_4^- - d_4^+=80,\\
+x_1,x_2,d_i^\pm\ge 0.
+\end{cases}
+\]
+
+\subsection{第一阶段：优化第一优先级目标}
+第一阶段目标函数取
+\[
+\max W_1=-d_1^-.
+\]
+初始基取$\{d_1^-,d_2^-,d_3^-,d_4^-\}$，初始单纯形表为
+\begin{simplextable}{c|c|rrrrrrrrrr|r}
+ & C_j & 0&0&-1&0&0&0&0&0&0&0 & \\
+C_B & \text{基变量} & x_1 & x_2 & d_1^- & d_1^+ & d_2^- & d_2^+ & d_3^- & d_3^+ & d_4^- & d_4^+ & b\\ \hline
+-1 & d_1^- & 1 & 2 & 1 & -1 & 0 & 0 & 0 & 0 & 0 & 0 & 70\\
+0 & d_2^- & 1 & 1 & 0 & 0 & 1 & -1 & 0 & 0 & 0 & 0 & 90\\
+0 & d_3^- & 2 & -3 & 0 & 0 & 0 & 0 & 1 & -1 & 0 & 0 & 0\\
+0 & d_4^- & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & -1 & 80\\ \hline
+ & C_j-Z_j & 1 & 2 & 0 & -1 & 0 & 0 & 0 & 0 & 0 & 0 &
+\end{simplextable}
+
+由$C_j-Z_j$行可知，最大正检验数对应$x_2$列，因此令$x_2$入基。
+
+最小比值检验：
+\[
+\frac{70}{2}=35,\qquad \frac{90}{1}=90.
+\]
+故$d_1^-$出基，主元素为$2$。
+
+经一次旋转运算后得到
+\begin{simplextable}{c|c|rrrrrrrrrr|r}
+ & C_j & 0&0&-1&0&0&0&0&0&0&0 & \\
+C_B & \text{基变量} & x_1 & x_2 & d_1^- & d_1^+ & d_2^- & d_2^+ & d_3^- & d_3^+ & d_4^- & d_4^+ & b\\ \hline
+0 & x_2 & \tfrac12 & 1 & \tfrac12 & -\tfrac12 & 0 & 0 & 0 & 0 & 0 & 0 & 35\\
+0 & d_2^- & \tfrac12 & 0 & -\tfrac12 & \tfrac12 & 1 & -1 & 0 & 0 & 0 & 0 & 55\\
+0 & d_3^- & \tfrac72 & 0 & \tfrac32 & -\tfrac32 & 0 & 0 & 1 & -1 & 0 & 0 & 105\\
+0 & d_4^- & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & -1 & 80\\ \hline
+ & C_j-Z_j & 0 & 0 & -1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 &
+\end{simplextable}
+
+此时$C_j-Z_j\le 0$，故第一阶段最优。
+
+\[
+\boxed{d_1^*=0}
+\]
+
+\subsection{第二阶段：优化第二优先级目标}
+在第一阶段最优值$d_1^-=0$基础上，第二阶段目标函数为
+\[
+\max W_2=-d_2^+.
+\]
+用上表作为初始表即可。由于此时$d_2^+$仍为非基变量，且其检验数已经不为正，因此初始表已经满足最优条件，不需要继续换基。
+
+故第二阶段最优值为
+\[
+\boxed{d_2^{+*}=0}.
+\]
+
+\subsection{第三阶段：优化第三优先级目标}
+此时固定前两阶段最优值：
+\[
+d_1^-=0,\qquad d_2^+=0.
+\]
+于是上表可化简为
+\[
+\begin{cases}
+x_2+\dfrac12x_1-\dfrac12d_1^+=35,\\[0.5em]
+\dfrac12x_1+\dfrac12d_1^+ + d_2^- =55,\\[0.5em]
+\dfrac72x_1-\dfrac32d_1^+ + d_3^- - d_3^+=105,\\[0.5em]
+x_1+d_4^- - d_4^+=80.
+\end{cases}
+\]
+第三阶段目标函数为
+\[
+\max W_3=-(d_3^-+d_3^+).
+\]
+对应单纯形表写为
+\begin{simplextable}{c|c|rrrrrrrr|r}
+ & C_j & 0&0&0&0&-1&-1&0&0 & \\
+C_B & \text{基变量} & x_1 & x_2 & d_1^+ & d_2^- & d_3^- & d_3^+ & d_4^- & d_4^+ & b\\ \hline
+0 & x_2 & \tfrac12 & 1 & -\tfrac12 & 0 & 0 & 0 & 0 & 0 & 35\\
+0 & d_2^- & \tfrac12 & 0 & \tfrac12 & 1 & 0 & 0 & 0 & 0 & 55\\
+-1 & d_3^- & \tfrac72 & 0 & -\tfrac32 & 0 & 1 & -1 & 0 & 0 & 105\\
+0 & d_4^- & 1 & 0 & 0 & 0 & 0 & 0 & 1 & -1 & 80\\ \hline
+ & C_j-Z_j & \tfrac72 & 0 & -\tfrac32 & 0 & 0 & -2 & 0 & 0 &
+\end{simplextable}
+
+由检验数可知$x_1$入基。最小比值检验：
+\[
+\frac{35}{1/2}=70,\qquad
+\frac{55}{1/2}=110,\qquad
+\frac{105}{7/2}=30,\qquad
+\frac{80}{1}=80.
+\]
+故$d_3^-$出基，主元素为$\frac72$。
+
+旋转后得
+\begin{simplextable}{c|c|rrrrrrrr|r}
+ & C_j & 0&0&0&0&-1&-1&0&0 & \\
+C_B & \text{基变量} & x_1 & x_2 & d_1^+ & d_2^- & d_3^- & d_3^+ & d_4^- & d_4^+ & b\\ \hline
+0 & x_2 & 0 & 1 & -\tfrac27 & 0 & -\tfrac17 & \tfrac17 & 0 & 0 & 20\\
+0 & d_2^- & 0 & 0 & \tfrac57 & 1 & -\tfrac17 & \tfrac17 & 0 & 0 & 40\\
+0 & x_1 & 1 & 0 & -\tfrac37 & 0 & \tfrac27 & -\tfrac27 & 0 & 0 & 30\\
+0 & d_4^- & 0 & 0 & \tfrac37 & 0 & -\tfrac27 & \tfrac27 & 1 & -1 & 50\\ \hline
+ & C_j-Z_j & 0 & 0 & 0 & 0 & -1 & -1 & 0 & 0 &
+\end{simplextable}
+
+此时$C_j-Z_j\le 0$，第三阶段最优。
+
+\[
+\boxed{d_3^{-*}=0,\qquad d_3^{+*}=0}
+\]
+
+\subsection{第四阶段：优化第四优先级目标}
+固定前三阶段最优值：
+\[
+d_1^-=0,\quad d_2^+=0,\quad d_3^-=0,\quad d_3^+=0.
+\]
+于是上表进一步化简为
+\[
+\begin{cases}
+x_2-\dfrac27d_1^+=20,\\[0.4em]
+d_2^-+\dfrac57d_1^+=40,\\[0.4em]
+x_1-\dfrac37d_1^+=30,\\[0.4em]
+d_4^-+\dfrac37d_1^+ - d_4^+=50.
+\end{cases}
+\]
+第四阶段目标函数为
+\[
+\max W_4=-d_4^-.
+\]
+单纯形表为
+\begin{simplextable}{c|c|rrrrrr|r}
+ & C_j & 0&0&0&0&-1&0 & \\
+C_B & \text{基变量} & d_1^+ & d_2^- & x_1 & x_2 & d_4^- & d_4^+ & b\\ \hline
+0 & x_2 & -\tfrac27 & 0 & 0 & 1 & 0 & 0 & 20\\
+0 & d_2^- & \tfrac57 & 1 & 0 & 0 & 0 & 0 & 40\\
+0 & x_1 & -\tfrac37 & 0 & 1 & 0 & 0 & 0 & 30\\
+-1 & d_4^- & \tfrac37 & 0 & 0 & 0 & 1 & -1 & 50\\ \hline
+ & C_j-Z_j & \tfrac37 & 0 & 0 & 0 & 0 & -1 &
+\end{simplextable}
+
+因此$d_1^+$入基。最小比值检验只在正系数行进行：
+\[
+\frac{40}{5/7}=56,\qquad \frac{50}{3/7}=\frac{350}{3}.
+\]
+故$d_2^-$出基。
+
+旋转后得
+\begin{simplextable}{c|c|rrrrrr|r}
+ & C_j & 0&0&0&0&-1&0 & \\
+C_B & \text{基变量} & d_1^+ & d_2^- & x_1 & x_2 & d_4^- & d_4^+ & b\\ \hline
+0 & x_2 & 0 & \tfrac25 & 0 & 1 & 0 & 0 & 36\\
+0 & d_1^+ & 1 & \tfrac75 & 0 & 0 & 0 & 0 & 56\\
+0 & x_1 & 0 & \tfrac35 & 1 & 0 & 0 & 0 & 54\\
+-1 & d_4^- & 0 & -\tfrac35 & 0 & 0 & 1 & -1 & 26\\ \hline
+ & C_j-Z_j & 0 & -\tfrac35 & 0 & 0 & 0 & -1 &
+\end{simplextable}
+
+此时$C_j-Z_j\le 0$，第四阶段最优。
+
+\subsection{第1题最终满意解}
+由最终表读得
+\[
+\boxed{x_1=54,\qquad x_2=36.}
+\]
+同时有
+\[
+d_1^-=0,\qquad d_2^+=0,\qquad d_3^-=d_3^+=0,\qquad d_4^-=26.
+\]
+
+\begin{methodbox}[结果解释]
+\begin{itemize}
+    \item 利润目标完全满足；
+    \item 不加班目标完全满足；
+    \item $3:2$比例目标完全满足；
+    \item 在此前提下，洗衣机需求仍差$26$台，即$d_4^-=26$。
+\end{itemize}
+\end{methodbox}
+
+\section{第2题：P128 第5.4题}
+
+\subsection{建立目标规划模型}
+设
+\[
+x_A=\text{分配给A县的救护车数量},\qquad
+x_B=\text{分配给B县的救护车数量}.
+\]
+
+题中目标可改写为：
+\begin{enumerate}
+    \item 预算不超过$400$万元：
+    \[
+    20x_A+20x_B+d_1^- - d_1^+=400.
+    \]
+    惩罚$d_1^+$。
+
+    \item A县响应时间不超过$8$分钟：
+    \[
+    40-3x_A\le 8
+    \quad \Longleftrightarrow \quad
+    3x_A\ge 32.
+    \]
+    目标约束写成
+    \[
+    3x_A+d_2^- - d_2^+=32.
+    \]
+    惩罚$d_2^-$。
+
+    \item B县响应时间不超过$8$分钟：
+    \[
+    50-4x_B\le 8
+    \quad \Longleftrightarrow \quad
+    4x_B\ge 42.
+    \]
+    目标约束写成
+    \[
+    4x_B+d_3^- - d_3^+=42.
+    \]
+    惩罚$d_3^-$。
+\end{enumerate}
+
+因此原优先顺序下模型为
+\[
+\min Z=P_1d_1^+ + P_2d_2^- + P_3d_3^-,
+\]
+\[
+\text{s.t. }
+\begin{cases}
+20x_A+20x_B+d_1^- - d_1^+=400,\\
+3x_A+d_2^- - d_2^+=32,\\
+4x_B+d_3^- - d_3^+=42,\\
+x_A,x_B,d_i^\pm\ge 0.
+\end{cases}
+\]
+
+\subsection{原优先顺序下的分层求解}
+
+\subsubsection{第一阶段：控制预算超支偏差}
+第一阶段目标函数取
+\[
+\max W_1=-d_1^+.
+\]
+取初始基$\{d_1^-,d_2^-,d_3^-\}$，初始表为
+\begin{simplextable}{c|c|rrrrrrrr|r}
+ & C_j & 0&0&0&-1&-1&0&-1&0 & \\
+C_B & \text{基变量} & x_A & x_B & d_1^- & d_1^+ & d_2^- & d_2^+ & d_3^- & d_3^+ & b\\ \hline
+0 & d_1^- & 20 & 20 & 1 & -1 & 0 & 0 & 0 & 0 & 400\\
+0 & d_2^- & 3 & 0 & 0 & 0 & 1 & -1 & 0 & 0 & 32\\
+0 & d_3^- & 0 & 4 & 0 & 0 & 0 & 0 & 1 & -1 & 42\\ \hline
+ & C_j-Z_j & 0 & 0 & 0 & -1 & -1 & 0 & -1 & 0 &
+\end{simplextable}
+
+由于所有检验数都不为正，初始表即最优，因此
+\[
+\boxed{d_1^{+*}=0.}
+\]
+
+\subsubsection{第二阶段：保证A县人数达标}
+固定第一阶段最优值$d_1^+=0$，第二阶段目标函数为
+\[
+\max W_2=-d_2^-.
+\]
+此时表可写为
+\begin{simplextable}{c|c|rrrrrrr|r}
+ & C_j & 0&0&0&-1&0&-1&0 & \\
+C_B & \text{基变量} & x_A & x_B & d_1^- & d_2^- & d_2^+ & d_3^- & d_3^+ & b\\ \hline
+0 & d_1^- & 20 & 20 & 1 & 0 & 0 & 0 & 0 & 400\\
+-1 & d_2^- & 3 & 0 & 0 & 1 & -1 & 0 & 0 & 32\\
+0 & d_3^- & 0 & 4 & 0 & 0 & 0 & 1 & -1 & 42\\ \hline
+ & C_j-Z_j & 3 & 0 & 0 & 0 & -1 & 0 & 0 &
+\end{simplextable}
+
+故$x_A$入基。最小比值检验：
+\[
+\frac{400}{20}=20,\qquad \frac{32}{3}.
+\]
+所以$d_2^-$出基，主元素为$3$。
+
+旋转后得
+\begin{simplextable}{c|c|rrrrrrr|r}
+ & C_j & 0&0&0&-1&0&-1&0 & \\
+C_B & \text{基变量} & x_A & x_B & d_1^- & d_2^- & d_2^+ & d_3^- & d_3^+ & b\\ \hline
+0 & d_1^- & 0 & 20 & 1 & -\tfrac{20}{3} & \tfrac{20}{3} & 0 & 0 & \tfrac{560}{3}\\
+0 & x_A & 1 & 0 & 0 & \tfrac13 & -\tfrac13 & 0 & 0 & \tfrac{32}{3}\\
+0 & d_3^- & 0 & 4 & 0 & 0 & 0 & 1 & -1 & 42\\ \hline
+ & C_j-Z_j & 0 & 0 & 0 & -1 & 0 & 0 & 0 &
+\end{simplextable}
+
+此时$C_j-Z_j\le 0$，故第二阶段最优，
+\[
+\boxed{d_2^{-*}=0.}
+\]
+
+\subsubsection{第三阶段：保证B县人数达标}
+固定
+\[
+d_1^+=0,\qquad d_2^-=0.
+\]
+于是化简得
+\[
+\begin{cases}
+20x_B+d_1^-+\dfrac{20}{3}d_2^+=\dfrac{560}{3},\\
+x_A-\dfrac13 d_2^+=\dfrac{32}{3},\\
+4x_B+d_3^- - d_3^+=42.
+\end{cases}
+\]
+第三阶段目标函数为
+\[
+\max W_3=-d_3^-.
+\]
+对应单纯形表为
+\begin{simplextable}{c|c|rrrrrr|r}
+ & C_j & 0&0&0&0&-1&0 & \\
+C_B & \text{基变量} & x_A & x_B & d_1^- & d_2^+ & d_3^- & d_3^+ & b\\ \hline
+0 & d_1^- & 0 & 20 & 1 & \tfrac{20}{3} & 0 & 0 & \tfrac{560}{3}\\
+0 & x_A & 1 & 0 & 0 & -\tfrac13 & 0 & 0 & \tfrac{32}{3}\\
+-1 & d_3^- & 0 & 4 & 0 & 0 & 1 & -1 & 42\\ \hline
+ & C_j-Z_j & 0 & 4 & 0 & 0 & 0 & -1 &
+\end{simplextable}
+
+故$x_B$入基。最小比值检验：
+\[
+\frac{560/3}{20}=\frac{28}{3},\qquad \frac{42}{4}=\frac{21}{2}.
+\]
+所以$d_1^-$出基。
+
+旋转后得
+\begin{simplextable}{c|c|rrrrrr|r}
+ & C_j & 0&0&0&0&-1&0 & \\
+C_B & \text{基变量} & x_A & x_B & d_1^- & d_2^+ & d_3^- & d_3^+ & b\\ \hline
+0 & x_B & 0 & 1 & \tfrac1{20} & \tfrac13 & 0 & 0 & \tfrac{28}{3}\\
+0 & x_A & 1 & 0 & 0 & -\tfrac13 & 0 & 0 & \tfrac{32}{3}\\
+-1 & d_3^- & 0 & 0 & -\tfrac15 & -\tfrac43 & 1 & -1 & \tfrac{14}{3}\\ \hline
+ & C_j-Z_j & 0 & 0 & -\tfrac15 & -\tfrac43 & 0 & -1 &
+\end{simplextable}
+
+此时$C_j-Z_j\le 0$，第三阶段最优。
+
+\subsection{原优先顺序下的满意解}
+由最终表读得
+\[
+\boxed{x_A=\frac{32}{3},\qquad x_B=\frac{28}{3}.}
+\]
+对应偏差为
+\[
+d_1^+=0,\qquad d_2^-=0,\qquad d_3^-=\frac{14}{3}.
+\]
+
+\subsection{调整优先顺序后的分层求解}
+新目标函数变为
+\[
+\min Z'=P_1'd_2^- + P_2'd_3^- + P_3'd_1^+.
+\]
+
+\subsubsection{新第一阶段：先保证A县人数达标}
+这一步与上面的第二阶段完全相同，结果仍为
+\[
+\boxed{x_A=\frac{32}{3},\qquad d_2^-=0.}
+\]
+
+\subsubsection{新第二阶段：再保证B县人数达标}
+此时允许预算超支，所以预算偏差$d_1^+$可以变化。固定$d_2^-=0$后，表为
+\begin{simplextable}{c|c|rrrrrrr|r}
+ & C_j & 0&0&0&0&0&-1&0 & \\
+C_B & \text{基变量} & x_A & x_B & d_1^- & d_1^+ & d_2^+ & d_3^- & d_3^+ & b\\ \hline
+0 & d_1^- & 0 & 20 & 1 & -1 & \tfrac{20}{3} & 0 & 0 & \tfrac{560}{3}\\
+0 & x_A & 1 & 0 & 0 & 0 & -\tfrac13 & 0 & 0 & \tfrac{32}{3}\\
+-1 & d_3^- & 0 & 4 & 0 & 0 & 0 & 1 & -1 & 42\\ \hline
+ & C_j-Z_j & 0 & 4 & 0 & 0 & 0 & 0 & -1 &
+\end{simplextable}
+
+先令$x_B$入基。最小比值检验：
+\[
+\frac{560/3}{20}=\frac{28}{3},\qquad \frac{42}{4}=\frac{21}{2}.
+\]
+故$d_1^-$出基，得
+\begin{simplextable}{c|c|rrrrrrr|r}
+ & C_j & 0&0&0&0&0&-1&0 & \\
+C_B & \text{基变量} & x_A & x_B & d_1^- & d_1^+ & d_2^+ & d_3^- & d_3^+ & b\\ \hline
+0 & x_B & 0 & 1 & \tfrac1{20} & -\tfrac1{20} & \tfrac13 & 0 & 0 & \tfrac{28}{3}\\
+0 & x_A & 1 & 0 & 0 & 0 & -\tfrac13 & 0 & 0 & \tfrac{32}{3}\\
+-1 & d_3^- & 0 & 0 & -\tfrac15 & \tfrac15 & -\tfrac43 & 1 & -1 & \tfrac{14}{3}\\ \hline
+ & C_j-Z_j & 0 & 0 & -\tfrac15 & \tfrac15 & -\tfrac43 & 0 & -1 &
+\end{simplextable}
+
+此时$d_1^+$对应正检验数$\frac15$，故$d_1^+$入基。
+最小比值检验仅第三行可用：
+\[
+\frac{14/3}{1/5}=\frac{70}{3}.
+\]
+故$d_3^-$出基。
+
+再做一次旋转，得
+\begin{simplextable}{c|c|rrrrrrr|r}
+ & C_j & 0&0&0&0&0&-1&0 & \\
+C_B & \text{基变量} & x_A & x_B & d_1^- & d_1^+ & d_2^+ & d_3^- & d_3^+ & b\\ \hline
+0 & x_B & 0 & 1 & 0 & 0 & 0 & \tfrac14 & -\tfrac14 & \tfrac{21}{2}\\
+0 & x_A & 1 & 0 & 0 & 0 & -\tfrac13 & 0 & 0 & \tfrac{32}{3}\\
+0 & d_1^+ & 0 & 0 & -1 & 1 & -\tfrac{20}{3} & 5 & -5 & \tfrac{70}{3}\\ \hline
+ & C_j-Z_j & 0 & 0 & 0 & 0 & 0 & -1 & 0 &
+\end{simplextable}
+
+此时$C_j-Z_j\le 0$，故新第二阶段最优，
+\[
+\boxed{d_3^{-*}=0.}
+\]
+
+\subsubsection{新第三阶段：最后控制预算超支}
+固定
+\[
+d_2^-=0,\qquad d_3^-=0.
+\]
+上表中$W_3=-d_1^+$。由于当前$d_1^+$已经为基变量，且唯一与$d_1^+$相联系的非基变量$d_1^-$若入基并不会使目标改进，因此当前表已经最优。
+
+故
+\[
+\boxed{d_1^{+*}=\frac{70}{3}.}
+\]
+
+\subsection{调整优先顺序后的满意解}
+由最终表读得
+\[
+\boxed{x_A=\frac{32}{3},\qquad x_B=\frac{21}{2}.}
+\]
+对应偏差为
+\[
+d_2^-=0,\qquad d_3^-=0,\qquad d_1^+=\frac{70}{3}.
+\]
+
+\section{两题最终答案汇总}
+
+\begin{keybox}[最终结果]
+\textbf{第1题：}
+\[
+\boxed{x_1=54,\qquad x_2=36.}
+\]
+对应最优偏差：
+\[
+d_1^-=0,\quad d_2^+=0,\quad d_3^-=d_3^+=0,\quad d_4^-=26.
+\]
+
+\textbf{第2题原优先顺序：}
+\[
+\boxed{x_A=\frac{32}{3},\qquad x_B=\frac{28}{3}.}
+\]
+对应最优偏差：
+\[
+d_1^+=0,\quad d_2^-=0,\quad d_3^-=\frac{14}{3}.
+\]
+
+\textbf{第2题调整优先顺序后：}
+\[
+\boxed{x_A=\frac{32}{3},\qquad x_B=\frac{21}{2}.}
+\]
+对应最优偏差：
+\[
+d_2^-=0,\quad d_3^-=0,\quad d_1^+=\frac{70}{3}.
+\]
+\end{keybox}
+
+\section{单纯形法与表上作业法的区别}
+
+\begin{methodbox}[核心区别]
+\begin{enumerate}
+    \item \textbf{适用对象不同}
+    \begin{itemize}
+        \item 单纯形法：适用于\textbf{一般线性规划}；
+        \item 表上作业法：适用于\textbf{运输问题}这一类特殊线性规划。
+    \end{itemize}
+
+    \item \textbf{计算形式不同}
+    \begin{itemize}
+        \item 单纯形法在单纯形表中进行“入基、出基、主元素旋转”；
+        \item 表上作业法在运输表上通过“数字格、空格、闭回路、位势法、调整量$\theta$”完成换基。
+    \end{itemize}
+
+    \item \textbf{本质关系不同}
+    \begin{itemize}
+        \item 表上作业法\textbf{不是另一种完全独立的方法}；
+        \item 它本质上是\textbf{单纯形法在运输问题上的简化形式}。
+    \end{itemize}
+
+    \item \textbf{为什么运输问题可以简化}
+    
+    因为运输问题的约束矩阵结构非常特殊，每个变量$x_{ij}$只同时出现在“一行供给约束”和“一列需求约束”中，所以普通单纯形法里的很多矩阵运算可以压缩成运输表上的局部运算。
+    
+    \item \textbf{和本次作业的关系}
+    
+    本次作业是\textbf{目标规划}，不是运输问题，所以应该使用\textbf{目标规划的单纯形表法}，而不是表上作业法。
+\end{enumerate}
+\end{methodbox}
+
+\end{document}

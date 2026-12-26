@@ -1,0 +1,681 @@
+\documentclass[12pt,a4paper]{article}
+
+% 强制 XeLaTeX 编译
+\usepackage{iftex}
+\ifXeTeX
+\else
+  \errmessage{Please compile this document with XeLaTeX}
+\fi
+
+% 中文支持
+\usepackage[UTF8,scheme=plain,fontset=none]{ctex}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\setCJKmainfont{FandolSong-Regular}
+\setCJKsansfont{FandolHei-Regular}
+\setCJKmonofont{FandolFang-Regular}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{multicol}
+
+\geometry{left=2.2cm,right=2.2cm,top=2.2cm,bottom=2.2cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\definecolor{mainblue}{RGB}{28,78,128}
+\definecolor{lightblue}{RGB}{238,245,252}
+\definecolor{deepgreen}{RGB}{36,109,92}
+\definecolor{lightgreen}{RGB}{238,248,244}
+\definecolor{warmorange}{RGB}{191,98,4}
+\definecolor{lightorange}{RGB}{255,247,237}
+\definecolor{softgray}{RGB}{88,95,105}
+
+\tcbuselibrary{breakable,skins}
+\tcbset{
+  colback=white,
+  colframe=black,
+  arc=2mm,
+  boxrule=0.6pt
+}
+
+\newtcolorbox{keybox}[1][]{
+  breakable,
+  colback=lightblue,
+  colframe=mainblue,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+
+\newtcolorbox{warnbox}[1][]{
+  breakable,
+  colback=lightorange,
+  colframe=warmorange,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+
+\newtcolorbox{methodbox}[1][]{
+  breakable,
+  colback=lightgreen,
+  colframe=deepgreen,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{运筹学笔记}
+\fancyhead[R]{线性规划部分（二）}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\titleformat{\section}{\Large\bfseries\color{mainblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{deepgreen}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{warmorange}}{\thesubsubsection}{0.8em}{}
+
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2.2em}
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+\begin{document}
+
+\begin{center}
+    {\zihao{2}\bfseries 线性规划的人工变量法与应用建模课堂笔记}\\[0.5em]
+    {\large 根据课件《23 - 解线性规划的人工变量法》《24 - 线性规划的应用》整理}\\[0.3em]
+    {\normalsize \color{softgray}延续上一份单纯形法笔记的体例，补齐本节课堂全部核心知识点}
+\end{center}
+
+\begin{keybox}[本节知识总览]
+本节回答四个核心问题：
+\begin{enumerate}
+    \item 当标准型中\textbf{没有单位子矩阵}、不能直接写出初始基可行解时，怎么办？
+    \item 为什么要引入\textbf{人工变量}，以及\textbf{大$M$法}和\textbf{两阶段法}分别如何做？
+    \item 什么是\textbf{退化}、为什么会导致\textbf{循环}、勃兰特规则如何避免循环？
+    \item 线性规划如何用于\textbf{下料优化、广告组合、现金流管理}等实际建模问题？
+\end{enumerate}
+\end{keybox}
+
+\tableofcontents
+\newpage
+
+\section{人工变量法的引入背景}
+
+\subsection{为什么单纯形法会遇到“起步困难”}
+单纯形法的计算前提，是\textbf{先有一个初始基可行解}。上节课中，很多问题经过标准化后，只要加入松弛变量，就能直接从单位矩阵读出初始基可行解；但这一节课讨论的是更一般的情形：
+\begin{itemize}
+    \item 约束中出现“$\geq$”型条件时，加入的是\textbf{剩余变量}，不能直接形成单位阵；
+    \item 约束中出现“$=$”型条件时，往往根本\textbf{没有松弛变量可加}；
+    \item 即使都化成等式，系数矩阵$A$中也\textbf{未必含有$m$阶单位子矩阵}，从而无法直接挑出一组基变量。
+\end{itemize}
+
+\begin{warnbox}[课堂重点]
+人工变量法不是为了改变原问题的最优解，而是为了\textbf{先人为构造出一个可计算的初始基可行解}，然后再通过算法把这些人工加进去的变量“赶出模型”。
+\end{warnbox}
+
+\subsection{典型例题：标准型中不包含单位矩阵}
+课件中的例题为
+\[
+\begin{aligned}
+\min z=&-3x_1+x_2+x_3\\
+\text{s.t. }&
+\begin{cases}
+x_1-2x_2+x_3\le 11,\\
+-4x_1+x_2+x_3\ge 3,\\
+-2x_1+x_3=1,\\
+x_1,x_2,x_3\ge 0.
+\end{cases}
+\end{aligned}
+\]
+
+若按单纯形法常用的极大化形式改写，并将不等式化为等式，可写成
+\[
+\begin{aligned}
+\max z'=&3x_1-x_2-x_3\\
+\text{s.t. }&
+\begin{cases}
+x_1-2x_2+x_3+x_4=11,\\
+-4x_1+x_2+x_3-x_5=3,\\
+-2x_1+x_3=1,\\
+x_i\ge 0,\quad i=1,2,\dots,5.
+\end{cases}
+\end{aligned}
+\]
+
+此时系数矩阵为
+\[
+A=
+\begin{bmatrix}
+1&-2&1&1&0\\
+-4&1&1&0&-1\\
+-2&0&1&0&0
+\end{bmatrix}.
+\]
+该矩阵中没有现成的三阶单位子矩阵，因此\textbf{不能通过观察法直接得到初始基可行解}。
+
+\section{大M法}
+
+\subsection{大M法的基本思想}
+为了解决“没有初始基可行解”的问题，可以在缺少基列的约束中加入人工变量。对上述例题，给第二、第三个约束分别加入人工变量$x_6,x_7$，得
+\[
+\begin{aligned}
+\max \hat z=&3x_1-x_2-x_3-Mx_6-Mx_7\\
+\text{s.t. }&
+\begin{cases}
+x_1-2x_2+x_3+x_4=11,\\
+-4x_1+x_2+x_3-x_5+x_6=3,\\
+-2x_1+x_3+x_7=1,\\
+x_i\ge 0,\quad i=1,2,\dots,7.
+\end{cases}
+\end{aligned}
+\]
+其中$M$是一个\textbf{充分大的正数}。
+
+\subsection{为什么目标函数里要加M惩罚项}
+引入人工变量后，新问题的可行域一般\textbf{比原问题大}，因为任何含有人工变量的点在新模型里可能可行，但在原模型里并不是真正允许的解。为了让最优解自动排斥人工变量，需要在目标函数中加入很大的罚项：
+\begin{itemize}
+    \item 对\textbf{极大化}问题，要写成$-Mx_a$，使人工变量一旦取正值就严重拉低目标函数值；
+    \item 对\textbf{极小化}问题，要写成$+Mx_a$，使人工变量一旦取正值就严重增大目标函数值。
+\end{itemize}
+
+\begin{keybox}[大$M$法的本质]
+大$M$法的逻辑是：\textbf{先允许人工变量存在，以便得到起始基；再通过极大的惩罚系数，迫使人工变量在最优时等于0。}
+\end{keybox}
+
+\subsection{初始基可行解如何构造}
+加入$x_6,x_7$以后，列向量$(P_4,P_6,P_7)$恰好构成单位阵，因此可取
+\[
+x_4,x_6,x_7
+\]
+为初始基变量，令其余非基变量$x_1,x_2,x_3,x_5=0$，得到初始基可行解
+\[
+X^{(0)}=(0,0,0,11,0,3,1)^T.
+\]
+此时单纯形法就可以正常启动。
+
+\subsection{大M法的运算结论}
+课件中按单纯形法迭代后得到：
+\[
+X^*=(4,1,9,0,0,0,0)^T.
+\]
+对应人工变量$x_6=x_7=0$，说明该解确实属于原问题可行域。变换后的极大化问题目标函数值为
+\[
+\hat z^*=2,
+\]
+故原极小化问题的最优值为
+\[
+z^*=-2.
+\]
+
+\begin{methodbox}[老师反复强调的结论]
+\begin{enumerate}
+    \item 只要人工变量\textbf{仍然大于0}，就说明当前点还不是原问题真正可行的解。
+    \item 一旦人工变量\textbf{全部被换出且取0}，后续计算中它们通常\textbf{不再需要参与}。
+    \item 判断检验数符号时，$M$虽不是具体数值，但可以看成“\textbf{足够大到足以决定符号}”。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{大M法的一般步骤}
+\begin{enumerate}
+    \item 将原问题化为标准型，且尽量使右端项$b_i\ge 0$。
+    \item 对每一个\textbf{无法直接构成基列}的约束方程加入人工变量。
+    \item 以所有人工变量为基变量，构造出单位矩阵，从而得到初始基可行解。
+    \item 在目标函数中加入大罚项：
+    \[
+    \max z \Rightarrow \max\left(z-M\sum a_i\right),\qquad
+    \min z \Rightarrow \min\left(z+M\sum a_i\right).
+    \]
+    \item 按普通单纯形法迭代。
+    \item 若最终所有人工变量都为0，则得到原问题最优解；若仍有人工变量为正，则原问题\textbf{无可行解}。
+\end{enumerate}
+
+\section{两阶段法}
+
+\subsection{为什么还要学习两阶段法}
+大$M$法的思想直接、计算方便，但它把一个“无穷大的正数”硬塞进目标函数，理论上清楚，实际计算中容易带来符号判断与数值处理的麻烦。因此课件进一步介绍了\textbf{两阶段法}。
+
+\subsection{两阶段法的核心思想}
+两阶段法把问题拆成两个目标不同的阶段：
+\begin{enumerate}
+    \item \textbf{第一阶段}：不管原目标函数是什么，先只关注“能否把所有人工变量消掉”；
+    \item \textbf{第二阶段}：如果第一阶段成功把人工变量全部降为0，再回到原目标函数继续求最优解。
+\end{enumerate}
+
+第一阶段通常构造目标函数
+\[
+\min \omega=\sum a_i,
+\]
+其中$a_i$表示所有人工变量。其意义非常清楚：\textbf{尽可能让人工变量总和最小}。
+
+\subsection{第一阶段的判定规则}
+\begin{itemize}
+    \item 若第一阶段最优值
+    \[
+    \omega^*=0,
+    \]
+    则说明存在一组解使所有人工变量都为0，原问题\textbf{存在基可行解}，可以进入第二阶段；
+    \item 若第一阶段最优值
+    \[
+    \omega^*>0,
+    \]
+    则无论如何都不能把人工变量全部消掉，原问题\textbf{无可行解}。
+\end{itemize}
+
+\begin{warnbox}[易错点]
+“第一阶段最优值为0”表示原问题可行，但\textbf{不等于原问题已经最优}。此时只是找到了一个可以继续做单纯形法的\textbf{起点}。
+\end{warnbox}
+
+\subsection{例题中的两阶段法结果}
+课件用与大$M$法相同的例题做演示：
+\begin{itemize}
+    \item 第一阶段最优值为
+    \[
+    \omega^*=0,
+    \]
+    得到
+    \[
+    X=(0,1,1,12,0,0,0)^T.
+    \]
+    因为$x_6=x_7=0$，所以
+    \[
+    (0,1,1,12,0)^T
+    \]
+    是原问题的一个基可行解；
+    \item 第二阶段去掉人工变量部分，恢复原目标函数继续迭代，最终得到
+    \[
+    X^*=(4,1,9)^T,\qquad z^*=-2.
+    \]
+\end{itemize}
+
+\subsection{两阶段法的一般步骤}
+\begin{enumerate}
+    \item 将原问题化为标准型，对缺少基列的约束加入人工变量；
+    \item 构造第一阶段目标函数$\min \omega=\sum a_i$；
+    \item 用单纯形法求第一阶段最优解；
+    \item 若$\omega^*>0$，停止并判定原问题无可行解；
+    \item 若$\omega^*=0$，删去人工变量列，恢复原目标函数；
+    \item 以第一阶段结束时得到的基可行解为起点，继续做第二阶段单纯形迭代；
+    \item 得到原问题最优解。
+\end{enumerate}
+
+\subsection{大M法与两阶段法的比较}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}lYY}
+\toprule
+比较项目 & 大$M$法 & 两阶段法 \\
+\midrule
+基本思路 & 在原目标函数中直接加入大罚项 & 先判可行，再求最优 \\
+目标函数处理 & 含有$M$这样的超大系数 & 第一阶段与第二阶段分开处理 \\
+优点 & 形式直接，和单纯形法衔接紧 & 逻辑清楚，可行性判断明确 \\
+注意点 & 容易出现“大$M$符号判断”问题 & 需要做两次目标函数处理 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{退化、循环与防止循环的方法}
+
+\subsection{退化的定义}
+设一个基本可行解$X$有$m$个基变量。
+\begin{itemize}
+    \item 若所有基变量都\textbf{严格大于0}，则称该基本可行解为\textbf{非退化}；
+    \item 若至少有一个基变量等于0，则称该基本可行解为\textbf{退化}。
+\end{itemize}
+
+\subsection{退化与“基”的关系}
+课件对这一点讲得很清楚：
+\begin{itemize}
+    \item 一个\textbf{可行基}一定对应一个\textbf{基本可行解}；
+    \item 若一个基本可行解是\textbf{非退化}的，则它只对应\textbf{唯一}的可行基；
+    \item 若一个基本可行解是\textbf{退化}的，则它可能由\textbf{不止一个}可行基得到。
+\end{itemize}
+
+于是，对一个线性规划问题：
+\begin{itemize}
+    \item 若所有基本可行解都非退化，则称该问题为\textbf{非退化问题}；
+    \item 若存在退化的基本可行解，则称该问题为\textbf{退化问题}。
+\end{itemize}
+
+\subsection{退化在单纯形法中是怎么出现的}
+在单纯形法的换基过程中，需要用\textbf{最小比值规则}（$\theta$规则）来确定谁出基。若存在两个及以上相同的最小比值，就会出现：
+\begin{itemize}
+    \item 选中的出基变量在下一轮中变成0；
+    \item 新得到的基本可行解与旧顶点数值上\textbf{可能没有变化}；
+    \item 于是产生\textbf{退化迭代}。
+\end{itemize}
+
+\begin{warnbox}[课堂重点]
+退化并不等于算错，也不一定会导致循环；但退化会使\textbf{目标函数值可能暂时不变}，并且在特殊情况下可能反复回到之前的基，从而造成\textbf{循环}。
+\end{warnbox}
+
+\subsection{循环现象}
+当退化出现时，可能经过若干次迭代后，基从
+\[
+B_1,B_2,\dots
+\]
+又回到$B_1$，这就叫做\textbf{循环}。一旦进入循环，单纯形法就会无限重复下去，无法到达最优解。
+
+\subsection{勃兰特规则（Bland Rule）}
+为了防止循环，课件介绍了勃兰特规则。对于极大化问题：
+\begin{enumerate}
+    \item 在所有满足
+    \[
+    \lambda_j=c_j-z_j>0
+    \]
+    的非基变量中，选\textbf{下标最小}者作为换入变量；
+    \item 若按$\theta$规则得到多个相同的最小比值，则在候选出基变量中选\textbf{下标最小}者作为换出变量。
+\end{enumerate}
+
+\begin{keybox}[结论]
+按勃兰特规则进行单纯形计算，\textbf{一定可以避免循环}。
+\end{keybox}
+
+\section{线性规划的应用建模}
+
+\subsection{应用题的一般建模套路}
+本节后半部分通过多个实际案例说明：线性规划不仅能解抽象表格题，更重要的是能把现实决策转化为数学模型。建模顺序一般是：
+\begin{enumerate}
+    \item 明确\textbf{决策变量}；
+    \item 写出\textbf{目标函数}；
+    \item 根据资源、需求、平衡、政策要求写出\textbf{约束条件}；
+    \item 补上\textbf{非负约束}，必要时再考虑整数性。
+\end{enumerate}
+
+\begin{methodbox}[本节应用题的共同特点]
+\begin{itemize}
+    \item 下料问题的约束是“\textbf{满足件数需求}”；
+    \item 广告问题的约束是“\textbf{满足效果下限}”；
+    \item 现金流问题的约束是“\textbf{逐月资金平衡}”。
+\end{itemize}
+\end{methodbox}
+
+\subsection{例2-11：合理利用线材（下料优化）}
+
+\subsubsection{问题背景}
+现要做$100$套钢架，每套需要长度分别为$2.9\text{m}$、$2.1\text{m}$、$1.5\text{m}$的元钢各一根。原材料每根长度为$7.4\text{m}$，问如何下料可使原材料最省。
+
+最直接的做法，是每根原料切出$2.9,2.1,1.5$各一根，刚好做一套，剩余$0.9\text{m}$。做$100$套需要$100$根原料，共产生$90\text{m}$料头。显然还有优化空间。
+
+\subsubsection{套裁方案}
+根据课件给出的套裁思路，可将常用方案整理为：
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+方案 & $2.9$m & $2.1$m & $1.5$m & 总长 & 料头 & 记号 \\
+\midrule
+I   & 1 & 0 & 3 & 7.4 & 0   & $x_1$ \\
+II  & 2 & 0 & 1 & 7.3 & 0.1 & $x_2$ \\
+III & 0 & 2 & 2 & 7.2 & 0.2 & $x_3$ \\
+IV  & 1 & 2 & 0 & 7.1 & 0.3 & $x_4$ \\
+V   & 0 & 1 & 3 & 6.6 & 0.8 & $x_5$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{决策变量}
+设$x_j$表示按第$j$种方案下料的原材料根数，$j=1,2,3,4,5$。
+
+\subsubsection{模型建立}
+若以总料头最少为目标，则可建立模型
+\[
+\min w=0x_1+0.1x_2+0.2x_3+0.3x_4+0.8x_5
+\]
+\[
+\text{s.t. }
+\begin{cases}
+x_1+2x_2+x_4=100,\\
+2x_3+2x_4+x_5=100,\\
+3x_1+x_2+2x_3+3x_5=100,\\
+x_j\ge 0,\quad j=1,2,3,4,5.
+\end{cases}
+\]
+
+上面三条等式约束分别对应三种长度元钢的需求数量必须恰好为$100$。
+
+\subsubsection{求解结果与解释}
+课件给出的一组最优下料方案为
+\[
+x_1=30,\quad x_2=10,\quad x_4=50,\quad x_3=x_5=0.
+\]
+即：
+\begin{itemize}
+    \item 按方案I下料$30$根；
+    \item 按方案II下料$10$根；
+    \item 按方案IV下料$50$根。
+\end{itemize}
+
+总共需要原材料
+\[
+30+10+50=90\text{ 根},
+\]
+比最朴素的$100$根少了$10$根。由于每根原料长度固定为$7.4\text{m}$，这等价于显著减少总浪费。
+
+\begin{keybox}[重要结论]
+该问题存在\textbf{多重最优解}。例如连续型线性规划求解还可以得到其他最优组合，但并不一定都满足整数条件。因此若题目严格要求“根数必须是整数”，应进一步建立\textbf{整数规划模型}。
+\end{keybox}
+
+\subsection{例2-14：广告组合}
+
+\subsubsection{问题背景}
+某企业要推广三种产品，投放渠道有电视广告和印刷媒体广告两种。要求达到以下最低推广目标：
+\begin{itemize}
+    \item 喷雾去污剂市场份额至少增加$4\%$；
+    \item 液体洗涤剂市场份额至少达到$16\%$；
+    \item 洗衣粉市场份额至少增加$5\%$。
+\end{itemize}
+
+\subsubsection{决策变量}
+设
+\[
+x_1=\text{电视广告投放量},\qquad
+x_2=\text{印刷媒体广告投放量}.
+\]
+
+\subsubsection{模型建立}
+课件给出的模型为
+\[
+\min w=150x_1+180x_2
+\]
+\[
+\text{s.t. }
+\begin{cases}
+x_2\ge 4,\\
+3x_1+2x_2\ge 16,\\
+-x_1+4x_2\ge 5,\\
+x_1,x_2\ge 0.
+\end{cases}
+\]
+
+\subsubsection{最优解}
+由约束结构可知，为压低成本，最优点会落在可行域左下边界。联立
+\[
+x_2=4,\qquad 3x_1+2x_2=16
+\]
+得
+\[
+x_1=\frac{8}{3},\qquad x_2=4.
+\]
+此时第三个约束
+\[
+-x_1+4x_2=-\frac{8}{3}+16=\frac{40}{3}>5
+\]
+也成立，因此最优方案为
+\[
+\left(x_1,x_2\right)=\left(\frac{8}{3},4\right),
+\]
+最小总成本为
+\[
+w^*=150\cdot \frac{8}{3}+180\cdot 4=1120.
+\]
+
+\subsubsection{建模理解}
+该问题的本质是：\textbf{在满足宣传效果下限的前提下，使广告支出最小}。因此它属于典型的“\textbf{满足型约束 + 成本最小化}”模型。
+
+\subsection{例2-17：现金流管理}
+
+\subsubsection{问题背景}
+某工厂全年每月现金流不均衡。已知：
+\begin{itemize}
+    \item 年初持有现金$5$万元；
+    \item 可进行一年期长期借款，月末支付月息$1\%$，年末还本付最后一期利息；
+    \item 可进行一个月短期借款，月利率$1.4\%$；
+    \item 可进行一个月短期存款，月利率$0.4\%$。
+\end{itemize}
+
+目标是：\textbf{安排全年存贷款操作，使12月底最终现金最大}。
+
+\subsubsection{决策变量}
+\[
+x=\text{一年期长期借款金额},
+\]
+\[
+y_i=\text{第}i\text{月初的短期借款金额},\qquad i=1,2,\dots,12,
+\]
+\[
+s_i=\text{第}i\text{月初的短期存款金额},\qquad i=1,2,\dots,12.
+\]
+
+\subsubsection{目标函数}
+课件给出的目标函数是
+\[
+\max z=45+1.004s_{12}-1.014y_{12}-1.01x.
+\]
+其中：
+\begin{itemize}
+    \item $45$表示12月经营现金流入带来的期末可得资金；
+    \item $1.004s_{12}$表示12月初存入的短期存款到月末本息和；
+    \item $1.014y_{12}$表示12月短期借款到月底需归还的本息；
+    \item $1.01x$表示一年期长期借款在年末需要偿还的本息。
+\end{itemize}
+
+\subsubsection{逐月资金平衡约束}
+按照“每个月末应留足下月支出需要，现金多余时可存入银行”的管理理念，约束条件写成：
+\[
+\begin{cases}
+5+x+y_1-s_1=8,\\
+-0.01x-1.014y_1+1.004s_1+y_2-s_2=7,\\
+-0.01x-1.014y_2+1.004s_2+y_3-s_3=12,\\
+-0.01x-1.014y_3+1.004s_3+y_4-s_4=4,\\
+-0.01x-1.014y_4+1.004s_4+y_5-s_5=1,\\
+-0.01x-1.014y_5+1.004s_5+y_6-s_6=0,\\
+4-0.01x-1.014y_6+1.004s_6+y_7-s_7=0,\\
+10-0.01x-1.014y_7+1.004s_7+y_8-s_8=5,\\
+-0.01x-1.014y_8+1.004s_8+y_9-s_9=4,\\
+-0.01x-1.014y_9+1.004s_9+y_{10}-s_{10}=10,\\
+-0.01x-1.014y_{10}+1.004s_{10}+y_{11}-s_{11}=0,\\
+10-0.01x-1.014y_{11}+1.004s_{11}+y_{12}-s_{12}=0,\\
+x\ge 0,\quad y_i\ge 0,\quad s_i\ge 0,\quad i=1,2,\dots,12.
+\end{cases}
+\]
+
+\subsubsection{模型结果}
+按上述模型求解，可得到一组最优决策近似值：
+\[
+x\approx 23.9101.
+\]
+
+各月短期借款、短期存款安排如下（单位：万元）：
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+月份 & $y_i$ 短借 & $s_i$ 短存 & 说明 \\
+\midrule
+1 & 0      & 20.9101 & 年初先借长期款，再把多余资金存出 \\
+2 & 0      & 13.7546 & 继续利用闲置现金短存 \\
+3 & 0      & 1.5705  & 仍有少量可存资金 \\
+4 & 2.6623 & 0       & 出现资金缺口，开始短借 \\
+5 & 3.9386 & 0       & 延续短借 \\
+6 & 4.2329 & 0       & 延续短借 \\
+7 & 0.5313 & 0       & 有回款，短借规模下降 \\
+8 & 0      & 4.2222  & 回款较多，改为短存 \\
+9 & 0      & 0       & 基本平衡 \\
+10 & 10.2391 & 0     & 大额资金需求，短借明显增加 \\
+11 & 10.6215 & 0     & 继续短借 \\
+12 & 1.0094 & 0      & 年末小额短借 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+最终12月底最大现金约为
+\[
+z^*\approx 19.8273\text{ 万元}.
+\]
+
+\subsubsection{本题的管理学含义}
+\begin{itemize}
+    \item 长期借款承担“\textbf{年度底盘资金}”作用；
+    \item 短期借款负责弥补个别月份的临时缺口；
+    \item 短期存款负责利用暂时闲置的现金，提高资金使用效率；
+    \item 逐月平衡方程是本题的核心，体现了\textbf{时间顺序}和\textbf{资金滚动传递}。
+\end{itemize}
+
+\section{习题型结论：从单纯形表判断解的性质}
+
+课件最后给了一个“只看单纯形表判断结论”的习题例子，核心不是重新计算，而是训练\textbf{直接从检验数与比值规则判断解的性质}。
+
+\subsection{唯一最优解的判据}
+对极大化问题，若当前基本解可行，且所有非基变量对应检验数都满足
+\[
+c_j-z_j<0,
+\]
+则当前解为最优解；若这些检验数还都\textbf{严格小于0}，则最优解通常是\textbf{唯一}的。
+
+\subsection{无穷多最优解的判据}
+若当前基本解已经最优，即所有检验数都不大于0，但又存在某个非基变量满足
+\[
+c_j-z_j=0,
+\]
+则说明沿着相应边继续移动而目标函数值不变，因此存在\textbf{无穷多最优解}。
+
+\subsection{无界解的判据}
+若存在某个非基变量满足“进入基后可以改进目标函数”的检验数条件，但它所在列在约束中\textbf{没有正元素可供做最小比值检验}，则该问题为\textbf{无界解}。
+
+\subsection{下一步换入、换出的判断}
+若当前解非最优，则：
+\begin{enumerate}
+    \item 先用检验数规则找换入变量；
+    \item 再用最小比值规则确定换出变量；
+    \item 若出现最小比值并列，则退化风险出现，应特别留意是否需要使用勃兰特规则。
+\end{enumerate}
+
+\section{本节必须掌握的结论汇总}
+
+\begin{keybox}[考前速记版]
+\begin{enumerate}
+    \item 若标准型中没有单位子矩阵，就不能直接得到初始基可行解，此时要考虑\textbf{人工变量法}。
+    \item 大$M$法的核心是：\textbf{加人工变量造基 + 在目标函数中加入大罚项}。
+    \item 两阶段法第一阶段的目标是\textbf{最小化人工变量之和}；若$\omega^*=0$，则原问题可行，否则无可行解。
+    \item 退化是指\textbf{某些基变量为0}；退化不一定循环，但循环往往与退化有关。
+    \item 勃兰特规则：\textbf{下标最小的入基变量 + 下标最小的出基变量}，可避免循环。
+    \item 应用建模时，最关键的是先明确\textbf{变量含义}，再写\textbf{目标函数}和\textbf{约束的物理意义}。
+    \item 下料问题本质是\textbf{方案组合}；广告问题本质是\textbf{满足下限的最小成本}；现金流问题本质是\textbf{多期平衡}。
+\end{enumerate}
+\end{keybox}
+
+\begin{warnbox}[与上一讲的衔接]
+上一讲解决的是“\textbf{有了初始基可行解以后，如何用单纯形法一步步走到最优解}”；这一讲补上的正是“\textbf{如果一开始根本找不到初始基可行解，该怎样让单纯形法启动起来}”。
+\end{warnbox}
+
+\end{document}

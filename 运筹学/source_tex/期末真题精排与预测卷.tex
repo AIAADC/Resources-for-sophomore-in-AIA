@@ -1,0 +1,432 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage{iftex}
+\ifXeTeX\else
+  \errmessage{Please compile this document with XeLaTeX}
+\fi
+
+\usepackage[margin=2.1cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx,longtable,multirow}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgffor}
+\usepackage{float}
+\usepackage{caption}
+
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\setCJKmainfont{FandolSong-Regular}
+\setCJKsansfont{FandolHei-Regular}
+\setCJKmonofont{FandolFang-Regular}
+
+\definecolor{ink}{RGB}{38,48,61}
+\definecolor{navy}{RGB}{22,66,112}
+\definecolor{teal}{RGB}{24,116,108}
+\definecolor{amber}{RGB}{184,99,18}
+\definecolor{paper}{RGB}{250,248,243}
+\definecolor{mist}{RGB}{239,246,249}
+\definecolor{cream}{RGB}{255,249,236}
+\definecolor{rose}{RGB}{251,237,232}
+\definecolor{linegray}{RGB}{205,211,218}
+
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=teal,citecolor=navy}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.35em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{运筹学期末真题精排与预测卷}
+\fancyhead[R]{线性规划 \quad 对偶 \quad 运输 \quad 目标 \quad 整数规划}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{amber}}{\thesubsubsection}{0.7em}{}
+
+\tcbset{
+  enhanced,
+  breakable,
+  sharp corners=downhill,
+  boxrule=0.7pt,
+  left=2.4mm,right=2.4mm,top=1.6mm,bottom=1.6mm,
+  fonttitle=\bfseries
+}
+\newtcolorbox{notebox}[1][]{colback=mist,colframe=navy,title=#1}
+\newtcolorbox{tipbox}[1][]{colback=cream,colframe=amber,title=#1}
+\newtcolorbox{answerbox}[1][]{colback=white,colframe=teal,title=#1}
+\newtcolorbox{scanbox}[1][]{colback=paper,colframe=linegray,title=#1}
+
+\newcommand{\blank}[1]{\underline{\hspace{#1}}}
+\newcommand{\score}[1]{\hfill{\color{amber}\bfseries（#1分）}}
+\newcommand{\scanpage}[2]{%
+  \begin{scanbox}[#1]
+  \centering
+  \includegraphics[height=0.88\textheight,width=\textwidth,keepaspectratio]{#2}
+  \end{scanbox}
+  \clearpage
+}
+
+\begin{document}
+
+\begin{titlepage}
+\pagecolor{paper}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.north west) rectangle ([yshift=-3.0cm]current page.north east);
+  \fill[teal!75!black] ([yshift=-3.0cm]current page.north west) -- ([xshift=7.5cm,yshift=-3.0cm]current page.north west) -- ([xshift=5.2cm,yshift=-4.25cm]current page.north west) -- ([yshift=-4.25cm]current page.north west) -- cycle;
+  \draw[amber,line width=1.4pt] ([xshift=1.55cm,yshift=-5.1cm]current page.north west) -- ([xshift=18.0cm,yshift=-5.1cm]current page.north west);
+\end{tikzpicture}
+\vspace*{1.1cm}
+\begin{flushleft}
+{\Huge\bfseries\color{white} 运筹学期末真题精排}\\[0.25cm]
+{\Huge\bfseries\color{white} 与 2026 预测模拟卷}\\[1.2cm]
+\end{flushleft}
+\vspace{1.6cm}
+\begin{notebox}[资料说明]
+本资料根据文件夹内的扫描真题 \texttt{运筹学.pdf}、课程课件、提取文本、复习指南和已有 LaTeX 笔记整理。扫描真题为图片型 PDF，数学式与表格自动 OCR 容易误读，因此本册将历年真题以高清裁切影印方式排入正文，并补充题型索引与复习权重；预测卷部分则完全用 LaTeX 重新排版，便于二次修改、打印和练习。
+\end{notebox}
+\vfill
+\begin{center}
+{\large 适用范围：线性规划、单纯形法、人工变量法、对偶与灵敏度分析、运输问题、目标规划、整数规划、0-1规划与指派问题}\\[0.35cm]
+{\large \today}
+\end{center}
+\end{titlepage}
+\nopagecolor
+\tableofcontents
+\clearpage
+
+\section{历年真题结构提取}
+
+\begin{notebox}[从扫描卷中提取到的结构]
+原始 PDF 共 30 个横向扫描页，每个扫描页通常包含左右两页试卷内容；本资料已裁切为 60 张单页图像。可辨认的卷面包括：
+\begin{itemize}
+  \item 2020--2021 学年度第一学期《运筹学（一）》本科生课程考试试卷（B卷），含题面与参考解答。
+  \item 2018--2019 学年度第一学期《运筹学》本科生课程考试试卷（A卷），含题面、表格题与解答页。
+  \item 2015--2016 学年度第一学期《运筹学》本科生课程考试试卷（A卷），含应用建模、单纯形/人工变量、运输与整数规划题。
+  \item 2014--2015 学年度第一学期《运筹学》本科生课程考试试卷（A卷），含线性规划、割平面、运输/指派等题。
+  \item 最后数页为手写批注或拼页材料，可作为补充真题线索，建议与原扫描逐题核对。
+\end{itemize}
+\end{notebox}
+
+\subsection{题型雷达}
+
+\begin{longtable}{p{3.5cm}p{5.5cm}p{5.4cm}}
+\toprule
+模块 & 历年卷中常见问法 & 预测权重 \\
+\midrule
+\endhead
+线性规划标准化与单纯形法 & 标准化、构造初始单纯形表、迭代表、由最终表读最优解 & 很高：几乎必考，通常为 20--25 分大题 \\
+人工变量法与对偶单纯形法 & 大 \(M\) 法、两阶段法、加入新约束后用对偶单纯形继续求解 & 高：常与第一题或整数规划割平面连接 \\
+对偶与经济解释 & 写对偶、互补松弛、影子价格、用对偶判断最优性 & 高：适合中等计算题或证明判断题 \\
+灵敏度分析 & 目标系数、资源右端项变化，判断原最优基是否保持 & 中高：近年课件信息较完整，容易被命题人选用 \\
+运输问题 & 西北角法/最小元素法、位势法检验、闭回路调整、不平衡运输 & 很高：历年表格题反复出现 \\
+目标规划 & 建模、偏差变量、优先级目标、图解法或单纯形法 & 中高：2026 课件中占独立模块，适合出建模题 \\
+整数规划与 0-1 规划 & 割平面、分支定界、0-1 变量建模、指派问题匈牙利法 & 很高：历年卷连续出现，分值通常不低 \\
+\bottomrule
+\end{longtable}
+
+\subsection{复习判断}
+
+\begin{tipbox}[今年命题的可能走向]
+结合文件夹内 2026 年课件与历年卷，最稳的押题不是“背某一道原题”，而是掌握六类可迁移模板：
+\begin{enumerate}
+  \item 给一个混合不等式线性规划，要求标准化并用单纯形法或对偶单纯形法求解；
+  \item 给一个生产计划或资源分配场景，要求建立线性规划模型并解释变量；
+  \item 给最终单纯形表，要求写对偶最优解、影子价格并做灵敏度判断；
+  \item 给 3 个产地、4 个销地的运输表，要求从初始方案调整到最优；
+  \item 给多目标经营问题，要求引入偏差变量建立目标规划模型；
+  \item 给整数/0-1/指派问题，要求用割平面、分支定界或匈牙利法求解。
+\end{enumerate}
+\end{tipbox}
+
+\section{历年真题精排影印版}
+
+\begin{notebox}[使用建议]
+下面是从原 PDF 中裁切出的单页影印版。若需要逐题重打成纯文本 LaTeX，建议优先从 2020--2021、2018--2019 两套清晰卷开始；手写页和盖章页请以原图为准核对数字。当前版本已完成版面提取与排版保真，适合打印、圈题和建立错题索引。
+\end{notebox}
+
+\subsection{2020--2021 学年度第一学期试卷（B卷）}
+\scanpage{2020--2021 B卷：第1页}{exam_extract/pages/scan-01L.png}
+\scanpage{2020--2021 B卷：第2页}{exam_extract/pages/scan-01R.png}
+\scanpage{2020--2021 B卷：第3页}{exam_extract/pages/scan-02L.png}
+\scanpage{2020--2021 B卷：第4页}{exam_extract/pages/scan-02R.png}
+\scanpage{2020--2021 B卷：第5页}{exam_extract/pages/scan-03L.png}
+\scanpage{2020--2021 B卷：第6页}{exam_extract/pages/scan-03R.png}
+\scanpage{2020--2021 B卷：第7页}{exam_extract/pages/scan-04L.png}
+
+\subsection{补充真题组一}
+\foreach \n/\s in {05/L,05/R,06/L,06/R,07/L,07/R,08/L,08/R}{
+  \scanpage{补充真题组一：扫描页 \n\s}{exam_extract/pages/scan-\n\s.png}
+}
+
+\subsection{2018--2019 学年度第一学期试卷（A卷）}
+\foreach \n/\s in {09/L,09/R,10/L,10/R,11/L,11/R,12/L,12/R,13/L,13/R,14/L,14/R}{
+  \scanpage{2018--2019 A卷：扫描页 \n\s}{exam_extract/pages/scan-\n\s.png}
+}
+
+\subsection{2015--2016 学年度第一学期试卷（A卷）}
+\foreach \n/\s in {15/L,15/R,16/L,16/R,17/L,17/R,18/L,18/R,19/L,19/R,20/L,20/R}{
+  \scanpage{2015--2016 A卷：扫描页 \n\s}{exam_extract/pages/scan-\n\s.png}
+}
+
+\subsection{2014--2015 学年度第一学期试卷（A卷）}
+\foreach \n/\s in {21/L,21/R,22/L,22/R,23/L,23/R,24/L,24/R,25/L,25/R,26/L,26/R,27/L}{
+  \scanpage{2014--2015 A卷：扫描页 \n\s}{exam_extract/pages/scan-\n\s.png}
+}
+
+\subsection{手写与拼页补充材料}
+\foreach \n/\s in {28/L,28/R,29/L,29/R,30/L,30/R}{
+  \scanpage{手写/拼页补充：扫描页 \n\s}{exam_extract/pages/scan-\n\s.png}
+}
+
+\section{2026 年期末预测模拟卷}
+
+\begin{center}
+{\LARGE\bfseries 华中科技大学本科生课程考试预测卷}\\[0.25cm]
+{\Large 运筹学（一）}\\[0.25cm]
+\begin{tabular}{p{3.2cm}p{3.8cm}p{3.2cm}p{3.8cm}}
+课程类别： & 专业课 & 考试形式： & 闭卷 \\
+考试时间： & 120 分钟 & 满分： & 100 分 \\
+\end{tabular}
+\end{center}
+
+\begin{tipbox}[命题依据]
+本预测卷按历年真题题型和文件夹内课件范围设计，侧重“会建模、会变形、会表上计算、会解释”。题目难度按期末卷中等偏上安排，适合考前 1--2 次完整模拟。
+\end{tipbox}
+
+\subsection*{一、线性规划与单纯形法 \score{20}}
+
+试求解线性规划问题：
+\[
+\begin{aligned}
+\max\quad z&=3x_1+4x_2+5x_3,\\
+\text{s.t.}\quad
+x_1+2x_2+x_3&\le 8,\\
+3x_1+2x_2+2x_3&\le 12,\\
+x_1+x_2+2x_3&\le 8,\\
+x_1,x_2,x_3&\ge 0.
+\end{aligned}
+\]
+\begin{enumerate}
+  \item 将问题化为标准型，并写出初始单纯形表。 \score{6}
+  \item 用单纯形法求最优解。 \score{10}
+  \item 由最优表说明是否存在替代最优解。 \score{4}
+\end{enumerate}
+
+\subsection*{二、整数规划与割平面法 \score{15}}
+
+若第一题中再增加整数约束 \(x_1,x_2,x_3\) 均为非负整数：
+\begin{enumerate}
+  \item 根据第一题的线性规划最优解，说明为什么不能直接作为整数规划最优解。 \score{3}
+  \item 从最优解中任选一个非整数变量构造 Gomory 割平面。 \score{7}
+  \item 说明加入割平面后如何用对偶单纯形法继续迭代。 \score{5}
+\end{enumerate}
+
+\subsection*{三、对偶问题与灵敏度分析 \score{18}}
+
+某工厂生产两种产品 \(A,B\)，单位利润分别为 5 和 4。两种资源可用量分别为 24 和 18，消耗如下表：
+\[
+\begin{array}{c|cc|c}
+\toprule
+& A & B & \text{资源量}\\
+\midrule
+\text{资源1} & 3 & 2 & 24\\
+\text{资源2} & 2 & 3 & 18\\
+\bottomrule
+\end{array}
+\]
+\begin{enumerate}
+  \item 建立原问题，并写出其对偶问题。 \score{6}
+  \item 若已知原问题最优解为 \(x_A=6,\ x_B=3,\ z=42\)，用互补松弛求对偶最优解。 \score{6}
+  \item 若资源1增加 1 个单位，资源2不变，在最优基不变的条件下，最优值如何变化？说明经济含义。 \score{4}
+  \item 若产品 \(B\) 的单位利润从 4 变为 5，说明应如何判断原最优解是否仍最优。 \score{2}
+\end{enumerate}
+
+\subsection*{四、运输问题 \score{17}}
+
+三个产地 \(A_1,A_2,A_3\) 向四个销地 \(B_1,B_2,B_3,B_4\) 供货，单位运价、产量与销量如下：
+\[
+\begin{array}{c|cccc|c}
+\toprule
+&B_1&B_2&B_3&B_4&\text{产量}\\
+\midrule
+A_1&7&4&8&6&30\\
+A_2&5&6&7&4&40\\
+A_3&8&5&6&9&20\\
+\midrule
+\text{销量}&20&30&25&15&90\\
+\bottomrule
+\end{array}
+\]
+\begin{enumerate}
+  \item 判断该运输问题是否平衡。 \score{2}
+  \item 用最小元素法给出一个初始可行方案。 \score{5}
+  \item 用位势法检验并调整，求最优运输方案和最小运费。 \score{10}
+\end{enumerate}
+
+\subsection*{五、目标规划建模 \score{15}}
+
+某企业计划生产产品 \(P,Q\)。每件 \(P\) 获利 8，占用设备 2 小时、人工 1 小时；每件 \(Q\) 获利 6，占用设备 1 小时、人工 2 小时。设备最多 80 小时，人工最多 90 小时。企业有如下优先目标：
+\begin{enumerate}
+  \item 第一优先级：利润不少于 300；
+  \item 第二优先级：设备使用时间尽量不超过 75；
+  \item 第三优先级：产品 \(P\) 的产量尽量不少于 20。
+\end{enumerate}
+试引入偏差变量，建立该问题的目标规划模型。要求写清决策变量、目标函数和约束条件。
+
+\subsection*{六、指派问题与 0-1 建模 \score{15}}
+
+四名工人 \(甲,乙,丙,丁\) 完成四项任务 \(A,B,C,D\) 的成本如下：
+\[
+\begin{array}{c|cccc}
+\toprule
+&A&B&C&D\\
+\midrule
+甲&9&2&7&8\\
+乙&6&4&3&7\\
+丙&5&8&1&8\\
+丁&7&6&9&4\\
+\bottomrule
+\end{array}
+\]
+\begin{enumerate}
+  \item 建立 0-1 整数规划模型。 \score{6}
+  \item 用匈牙利法或枚举检验求最优指派方案与最小成本。 \score{9}
+\end{enumerate}
+
+\clearpage
+\section{预测卷参考答案与评分抓手}
+
+\begin{answerbox}[一、线性规划与单纯形法]
+标准型为加入松弛变量 \(s_1,s_2,s_3\ge0\)。该问题最优解为
+\[
+x_1=\frac45,\qquad x_2=\frac{12}{5},\qquad x_3=\frac{12}{5},\qquad z^*=24.
+\]
+三个资源约束均紧。评分时重点看标准化、入基/出基规则、检验数判断和最终解读取。若最优表中某个非基变量检验数为 0，则存在替代最优解；本题按常规最优基判断，一般无替代最优解。
+\end{answerbox}
+
+\begin{answerbox}[二、整数规划与割平面法]
+第一题松弛最优解含分数，不能作为整数规划解。可由含分数右端项的最优表行构造 Gomory 割：
+\[
+\sum_j \{a_{ij}\}x_j \ge \{b_i\},
+\]
+或写成便于加入单纯形表的等价形式。加入割平面后，原最优表通常保持检验数最优而右端项出现不可行，可用对偶单纯形法选择负右端项所在行为出基行，按比值规则恢复可行性。
+\end{answerbox}
+
+\begin{answerbox}[三、对偶问题与灵敏度分析]
+原问题为
+\[
+\max z=5x_A+4x_B,\quad
+\begin{cases}
+3x_A+2x_B\le24,\\
+2x_A+3x_B\le18,\\
+x_A,x_B\ge0.
+\end{cases}
+\]
+对偶问题为
+\[
+\min w=24y_1+18y_2,\quad
+\begin{cases}
+3y_1+2y_2\ge5,\\
+2y_1+3y_2\ge4,\\
+y_1,y_2\ge0.
+\end{cases}
+\]
+因 \(x_A,x_B>0\)，两条对偶约束取等号，解得
+\[
+y_1=\frac75,\qquad y_2=\frac25.
+\]
+资源1增加 1 个单位时，若最优基不变，最优值增加影子价格 \(y_1=7/5\)。产品 \(B\) 利润变化时，应重新计算检验数或对偶可行性范围。
+\end{answerbox}
+
+\begin{answerbox}[四、运输问题]
+总产量 \(30+40+20=90\)，总销量 \(20+30+25+15=90\)，问题平衡。一个最优方案为
+\[
+\begin{array}{c|cccc|c}
+\toprule
+&B_1&B_2&B_3&B_4&\text{产量}\\
+\midrule
+A_1&0&30&0&0&30\\
+A_2&20&0&5&15&40\\
+A_3&0&0&20&0&20\\
+\midrule
+\text{销量}&20&30&25&15&90\\
+\bottomrule
+\end{array}
+\]
+最小运费为
+\[
+30\cdot4+20\cdot5+5\cdot7+15\cdot4+20\cdot6=435.
+\]
+\end{answerbox}
+
+\begin{answerbox}[五、目标规划建模]
+设 \(x_1,x_2\) 分别为 \(P,Q\) 的产量，引入偏差变量 \(d_i^-,d_i^+\ge0\)。目标约束可写为
+\[
+\begin{aligned}
+8x_1+6x_2+d_1^- -d_1^+ &=300,\\
+2x_1+x_2+d_2^- -d_2^+ &=75,\\
+x_1+d_3^- -d_3^+ &=20,
+\end{aligned}
+\]
+资源硬约束为
+\[
+2x_1+x_2\le80,\qquad x_1+2x_2\le90,\qquad x_1,x_2\ge0.
+\]
+按优先级最小化
+\[
+\min\quad P_1d_1^-+P_2d_2^+ + P_3d_3^-,
+\]
+其中 \(P_1\gg P_2\gg P_3\)。
+\end{answerbox}
+
+\begin{answerbox}[六、指派问题与 0-1 建模]
+设
+\[
+x_{ij}=
+\begin{cases}
+1,&\text{工人 }i\text{ 执行任务 }j,\\
+0,&\text{否则}.
+\end{cases}
+\]
+模型为
+\[
+\min \sum_i\sum_j c_{ij}x_{ij},\qquad
+\sum_jx_{ij}=1,\quad \sum_ix_{ij}=1,\quad x_{ij}\in\{0,1\}.
+\]
+最优指派为
+\[
+甲\to B,\qquad 乙\to A,\qquad 丙\to C,\qquad 丁\to D,
+\]
+最小成本为 \(2+6+1+4=13\)。
+\end{answerbox}
+
+\section{考前最后一页}
+
+\begin{tipbox}[最值得背熟的检查清单]
+\begin{enumerate}
+  \item 单纯形表：会看 \(C_j-Z_j\)、入基列、出基行、最优性判别。
+  \item 人工变量法：会区分大 \(M\) 法和两阶段法，知道人工变量最终必须离基或为 0。
+  \item 对偶：会根据约束方向和变量符号写对偶，会用互补松弛。
+  \item 灵敏度：看到“资源增加”“价格改变”，先找影子价格或检验数范围。
+  \item 运输：初始方案只是一半，必须用位势法检验非基格。
+  \item 目标规划：先写目标约束，再判断惩罚 \(d^-\) 还是 \(d^+\)。
+  \item 整数规划：松弛解不整数时，优先想到割平面或分支定界。
+  \item 指派问题：每行每列都必须恰好一个 1。
+\end{enumerate}
+\end{tipbox}
+
+\end{document}

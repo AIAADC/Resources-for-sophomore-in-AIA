@@ -1,0 +1,658 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifXeTeX
+\else
+  \errmessage{Please compile this document with XeLaTeX}
+\fi
+
+\usepackage[UTF8,scheme=plain,fontset=none]{ctex}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\setCJKmainfont{FandolSong-Regular}
+\setCJKsansfont{FandolHei-Regular}
+\setCJKmonofont{FandolFang-Regular}
+
+\usepackage{amsmath,amssymb,bm,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\geometry{left=2.2cm,right=2.2cm,top=2.2cm,bottom=2.2cm}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue
+}
+
+\definecolor{mainblue}{RGB}{28,78,128}
+\definecolor{lightblue}{RGB}{238,245,252}
+\definecolor{deepgreen}{RGB}{36,109,92}
+\definecolor{lightgreen}{RGB}{238,248,244}
+\definecolor{warmorange}{RGB}{191,98,4}
+\definecolor{lightorange}{RGB}{255,247,237}
+
+\tcbuselibrary{breakable,skins}
+\newtcolorbox{keybox}[1][]{
+  breakable,
+  colback=lightblue,
+  colframe=mainblue,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+\newtcolorbox{methodbox}[1][]{
+  breakable,
+  colback=lightgreen,
+  colframe=deepgreen,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+\newtcolorbox{warnbox}[1][]{
+  breakable,
+  colback=lightorange,
+  colframe=warmorange,
+  title=#1,
+  fonttitle=\bfseries,
+  left=2mm,right=2mm,top=1mm,bottom=1mm
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{运筹学作业解答}
+\fancyhead[R]{目标规划}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\titleformat{\section}{\Large\bfseries\color{mainblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{deepgreen}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{warmorange}}{\thesubsubsection}{0.8em}{}
+
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2.2em}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+\title{作业04：目标规划详细解答}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+本解答按照“\textbf{变量定义 $\to$ 偏差变量引入 $\to$ 各优先目标写成目标约束 $\to$ 构造优先级目标函数 $\to$ 求满意解}”的顺序完整展开。
+\end{center}
+
+\begin{keybox}[说明]
+\begin{enumerate}
+    \item 目标规划中的偏差变量统一记为$d_i^-,d_i^+$，其中$d_i^-$表示“未达到目标值”的部分，$d_i^+$表示“超过目标值”的部分。
+    \item 对“\textbf{不低于}”“\textbf{至少}”这一类目标，重点惩罚负偏差$d_i^-$；
+    \item 对“\textbf{不超过}”“\textbf{至多}”这一类目标，重点惩罚正偏差$d_i^+$；
+    \item 对“\textbf{尽量保持等于某个值}”这一类目标，同时惩罚$d_i^-+d_i^+$。
+\end{enumerate}
+\end{keybox}
+
+\section{第1题：P128 第5.5题}
+
+\subsection{题意整理}
+某工厂每周装配两种产品：
+\begin{itemize}
+    \item 洗衣机：每台占用装配线$1$小时，市场需求$80$台，每台利润$50$元；
+    \item 烘干机：每台占用装配线$1$小时，市场需求$40$台，每台利润$100$元。
+\end{itemize}
+装配线每周计划开启$90$小时。现有如下优先目标：
+\begin{enumerate}
+    \item 第一优先级：每周利润不低于$3500$元；
+    \item 第二优先级：装配线尽量不要加班；
+    \item 第三优先级：洗衣机与烘干机数量比例尽量保持为$3:2$；
+    \item 第四优先级：洗衣机产量尽量满足市场需求量。
+\end{enumerate}
+
+\subsection{决策变量与硬约束}
+设
+\[
+x_1=\text{每周装配的洗衣机台数},\qquad
+x_2=\text{每周装配的烘干机台数}.
+\]
+
+由于题目给出了市场需求量，按实际业务含义，产品产量不应超过需求量，因此取如下硬约束：
+\[
+0\le x_1\le 80,\qquad 0\le x_2\le 40.
+\]
+又由于产品台数必须为整数，进一步有
+\[
+x_1,x_2\in \mathbb{Z}_{\ge 0}.
+\]
+
+\begin{warnbox}[为什么把需求上限作为硬约束]
+题目中“洗衣机需求量是$80$台、烘干机需求量是$40$台”描述的是市场可吸收数量。若产量超过需求量，则超出的部分通常无法按题目给出的利润实现销售，因此将
+\[
+x_1\le 80,\qquad x_2\le 40
+\]
+作为硬约束是更符合实际的处理方式。
+\end{warnbox}
+
+\subsection{逐个目标写成目标约束}
+
+\subsubsection{第一优先级：利润不低于3500元}
+每周利润为
+\[
+50x_1+100x_2.
+\]
+“利润不低于$3500$元”属于“至少达到某个下限”的目标，因此应惩罚\textbf{负偏差}。引入偏差变量$d_1^-,d_1^+$，得到目标约束
+\[
+50x_1+100x_2+d_1^- - d_1^+=3500.
+\]
+其中：
+\begin{itemize}
+    \item $d_1^-$表示利润未达到$3500$元的不足额；
+    \item $d_1^+$表示利润超过$3500$元的超额。
+\end{itemize}
+由于题目要求的是“\textbf{不低于}”，因此在目标函数中只需优先压低$d_1^-$。
+
+\subsubsection{第二优先级：装配线尽量不要加班}
+每台洗衣机与每台烘干机都占用装配线$1$小时，所以总装配时间为
+\[
+x_1+x_2.
+\]
+计划开启时间为$90$小时。引入偏差变量$d_2^-,d_2^+$，得
+\[
+x_1+x_2+d_2^- - d_2^+=90.
+\]
+其中：
+\begin{itemize}
+    \item $d_2^-$表示装配线空闲的小时数；
+    \item $d_2^+$表示超出$90$小时的加班小时数。
+\end{itemize}
+题目强调的是“\textbf{尽量不要加班}”，因此第二优先级中应惩罚的是$d_2^+$。
+
+\subsubsection{第三优先级：数量比例尽量保持为3:2}
+“洗衣机：烘干机 = 3:2”可化为
+\[
+\frac{x_1}{x_2}=\frac{3}{2}
+\quad \Longleftrightarrow \quad
+2x_1-3x_2=0.
+\]
+引入偏差变量$d_3^-,d_3^+$，得
+\[
+2x_1-3x_2+d_3^- - d_3^+=0.
+\]
+这里题目要求“\textbf{尽量保持比例}”，也就是希望左端尽量等于$0$，因此正偏差和负偏差都应尽量小，即同时惩罚$d_3^-+d_3^+$。
+
+\subsubsection{第四优先级：洗衣机产量尽量满足市场需求量}
+洗衣机市场需求为$80$台，希望洗衣机产量尽量达到该需求量。引入偏差变量$d_4^-,d_4^+$，得
+\[
+x_1+d_4^- - d_4^+=80.
+\]
+其中：
+\begin{itemize}
+    \item $d_4^-$表示洗衣机未满足市场需求的不足量；
+    \item $d_4^+$表示洗衣机超过需求量的超额量。
+\end{itemize}
+由于已经有硬约束$x_1\le 80$，所以实际上最优模型中必有$d_4^+=0$。因此这一优先级只需惩罚$d_4^-$。
+
+\subsection{建立目标规划模型}
+根据题意，优先级满足
+\[
+P_1 \gg P_2 \gg P_3 \gg P_4.
+\]
+因此该问题的目标规划模型可写为
+\[
+\min Z=P_1d_1^- + P_2d_2^+ + P_3(d_3^-+d_3^+) + P_4d_4^-,
+\]
+\[
+\text{s.t. }
+\begin{cases}
+50x_1+100x_2+d_1^- - d_1^+=3500,\\
+x_1+x_2+d_2^- - d_2^+=90,\\
+2x_1-3x_2+d_3^- - d_3^+=0,\\
+x_1+d_4^- - d_4^+=80,\\
+0\le x_1\le 80,\ 0\le x_2\le 40,\\
+x_1,x_2\in \mathbb{Z}_{\ge 0},\\
+d_i^-,d_i^+\ge 0,\quad i=1,2,3,4.
+\end{cases}
+\]
+
+\begin{keybox}[本题最终模型]
+\[
+\boxed{
+\min Z=P_1d_1^- + P_2d_2^+ + P_3(d_3^-+d_3^+) + P_4d_4^-
+}
+\]
+\[
+\boxed{
+\begin{cases}
+50x_1+100x_2+d_1^- - d_1^+=3500,\\
+x_1+x_2+d_2^- - d_2^+=90,\\
+2x_1-3x_2+d_3^- - d_3^+=0,\\
+x_1+d_4^- - d_4^+=80,\\
+0\le x_1\le 80,\ 0\le x_2\le 40,\\
+x_1,x_2\in \mathbb{Z}_{\ge 0},\quad d_i^\pm\ge 0.
+\end{cases}
+}
+\]
+\end{keybox}
+
+\subsection{若继续按优先级求一组满意解}
+严格说，本题原要求是“建立目标规划模型”，到上一节已经完成。不过为了让作业更完整，下面顺着模型继续给出一组满意解。
+
+\subsubsection{第一层：令利润目标完全满足}
+要求
+\[
+50x_1+100x_2\ge 3500
+\quad \Longleftrightarrow \quad
+x_1+2x_2\ge 70.
+\]
+这个目标是可达的，因此最优时可令
+\[
+d_1^-=0.
+\]
+
+\subsubsection{第二层：尽量不加班}
+只要满足
+\[
+x_1+x_2\le 90,
+\]
+就有
+\[
+d_2^+=0.
+\]
+利润目标与不加班目标可以同时满足，因此前两层的最优值都可以做到$0$。
+
+\subsubsection{第三层：尽量保持3:2比例}
+若想这一层也达到最优，应使
+\[
+2x_1-3x_2=0.
+\]
+令
+\[
+x_1=3k,\qquad x_2=2k,\qquad k\in\mathbb{Z}_{\ge 0}.
+\]
+再结合前两层条件：
+\[
+x_1+2x_2=3k+4k=7k\ge 70 \Longrightarrow k\ge 10;
+\]
+\[
+x_1+x_2=5k\le 90 \Longrightarrow k\le 18;
+\]
+\[
+x_2=2k\le 40 \Longrightarrow k\le 20.
+\]
+所以满足前三层最优的整数解为
+\[
+k=10,11,\dots,18.
+\]
+
+\subsubsection{第四层：尽量满足洗衣机需求}
+在满足前三层均最优的前提下，
+\[
+x_1=3k.
+\]
+要使洗衣机产量尽量接近需求量$80$，就应尽量增大$x_1$，即尽量增大$k$。因此取
+\[
+k=18.
+\]
+于是得到
+\[
+x_1=54,\qquad x_2=36.
+\]
+
+此时各项目标达到情况为：
+\[
+\text{利润}=50\times 54+100\times 36=6300\text{ 元},
+\]
+\[
+\text{装配时间}=54+36=90\text{ 小时},
+\]
+\[
+2x_1-3x_2=2\times 54-3\times 36=0.
+\]
+所以对应偏差变量为
+\[
+d_1^-=0,\quad d_2^+=0,\quad d_3^-=d_3^+=0,\quad d_4^-=80-54=26.
+\]
+
+\begin{methodbox}[一组满意解]
+若继续求满意解，则可取
+\[
+\boxed{x_1=54,\qquad x_2=36.}
+\]
+该解完全满足前三个优先级目标，并在此前提下把洗衣机产量提高到了可达到的最大水平。
+\end{methodbox}
+
+\section{第2题：P128 第5.4题}
+
+\subsection{题意整理}
+南溪市下一年度计划购置一批救护车。设分配给A县、B县的救护车数量分别为
+\[
+x_A,\qquad x_B.
+\]
+已知每辆救护车购置价为$20$万元，A县、B县的响应时间分别为
+\[
+40-3x_A \quad \text{分钟},\qquad 50-4x_B \quad \text{分钟}.
+\]
+优先目标为：
+\begin{enumerate}
+    \item $P_1$：购置费用不超过$400$万元；
+    \item $P_2$：A县响应时间不超过$8$分钟；
+    \item $P_3$：B县响应时间不超过$8$分钟。
+\end{enumerate}
+要求：
+\begin{enumerate}
+    \item 建立目标规划数学模型，并求出满意解；
+    \item 将优先级调整为“原$P_2$为新$P_1$，原$P_3$为新$P_2$，原$P_1$为新$P_3$”后，重新建立模型并求新的满意解。
+\end{enumerate}
+
+\subsection{决策变量与基本约束}
+设
+\[
+x_A=\text{分配给A县的救护车数量},\qquad
+x_B=\text{分配给B县的救护车数量}.
+\]
+因为救护车数量必须是非负整数，所以有
+\[
+x_A,x_B\in \mathbb{Z}_{\ge 0}.
+\]
+
+\subsection{原优先顺序下的目标规划模型}
+
+\subsubsection{目标1：购置费用不超过400万元}
+总费用为
+\[
+20x_A+20x_B.
+\]
+写成目标约束为
+\[
+20x_A+20x_B+d_1^- - d_1^+=400.
+\]
+因为要求“不超过$400$万元”，所以只惩罚正偏差$d_1^+$。
+
+\subsubsection{目标2：A县响应时间不超过8分钟}
+A县响应时间为
+\[
+40-3x_A.
+\]
+目标约束为
+\[
+40-3x_A+d_2^- - d_2^+=8.
+\]
+因为要求“不超过$8$分钟”，所以只惩罚正偏差$d_2^+$。
+
+\subsubsection{目标3：B县响应时间不超过8分钟}
+B县响应时间为
+\[
+50-4x_B.
+\]
+目标约束为
+\[
+50-4x_B+d_3^- - d_3^+=8.
+\]
+同理，只惩罚正偏差$d_3^+$。
+
+\subsubsection{原问题的模型}
+由于优先级满足
+\[
+P_1\gg P_2\gg P_3,
+\]
+故模型为
+\[
+\min Z=P_1d_1^+ + P_2d_2^+ + P_3d_3^+,
+\]
+\[
+\text{s.t. }
+\begin{cases}
+20x_A+20x_B+d_1^- - d_1^+=400,\\
+40-3x_A+d_2^- - d_2^+=8,\\
+50-4x_B+d_3^- - d_3^+=8,\\
+x_A,x_B\in \mathbb{Z}_{\ge 0},\\
+d_i^-,d_i^+\ge 0,\quad i=1,2,3.
+\end{cases}
+\]
+
+\subsection{原优先顺序下的满意解}
+下面按优先级逐层求解。
+
+\subsubsection{第一层：先使预算超支最小}
+我们先希望
+\[
+d_1^+=0,
+\]
+即总费用不超过$400$万元。由
+\[
+20x_A+20x_B\le 400
+\]
+可化为
+\[
+x_A+x_B\le 20.
+\]
+这显然可行，因此第一层最优值为
+\[
+d_1^*=0.
+\]
+
+\subsubsection{第二层：在不超预算前提下，尽量使A县响应时间达标}
+A县响应时间目标是
+\[
+40-3x_A\le 8
+\quad \Longleftrightarrow \quad
+x_A\ge \frac{32}{3}.
+\]
+由于$x_A$必须取整数，所以至少需要
+\[
+x_A\ge 11.
+\]
+在预算约束$x_A+x_B\le 20$下，取$x_A=11$即可使
+\[
+d_2^+=0.
+\]
+因此第二层也可达到最优：
+\[
+d_2^*=0.
+\]
+
+\subsubsection{第三层：在前两层最优基础上，使B县响应时间尽量达标}
+此时必须保持
+\[
+x_A+x_B\le 20,\qquad x_A\ge 11.
+\]
+为了使B县响应时间尽量小，应尽量增大$x_B$。由预算限制，
+\[
+x_B\le 20-x_A\le 9.
+\]
+因此当$x_A=11$时，可取得最大
+\[
+x_B=9.
+\]
+此时B县响应时间为
+\[
+50-4x_B=50-4\times 9=14\text{ 分钟}.
+\]
+距离$8$分钟的超出量为
+\[
+d_3^+=14-8=6.
+\]
+
+\subsubsection{原优先顺序下的满意解结论}
+因此原优先顺序下的满意解为
+\[
+\boxed{x_A=11,\qquad x_B=9.}
+\]
+对应结果为：
+\[
+\text{总费用}=20(11+9)=400\text{ 万元},
+\]
+\[
+\text{A县响应时间}=40-3\times 11=7\text{ 分钟},
+\]
+\[
+\text{B县响应时间}=50-4\times 9=14\text{ 分钟}.
+\]
+对应主要偏差为
+\[
+d_1^+=0,\qquad d_2^+=0,\qquad d_3^+=6.
+\]
+
+\begin{methodbox}[原优先顺序下的满意解]
+\[
+\boxed{x_A=11,\qquad x_B=9}
+\]
+含义是：预算不超支，A县完全达标，而在此前提下B县还能做到的最好响应时间是$14$分钟。
+\end{methodbox}
+
+\subsection{调整优先顺序后的模型}
+调整后优先顺序变为：
+\begin{itemize}
+    \item 新$P_1$：原来的A县响应时间目标；
+    \item 新$P_2$：原来的B县响应时间目标；
+    \item 新$P_3$：原来的预算目标。
+\end{itemize}
+因此新的优先关系为
+\[
+P_1' \gg P_2' \gg P_3'.
+\]
+
+目标约束本身不变，只是优先级顺序调整，所以新的目标规划模型为
+\[
+\min Z'=P_1'd_2^+ + P_2'd_3^+ + P_3'd_1^+,
+\]
+\[
+\text{s.t. }
+\begin{cases}
+20x_A+20x_B+d_1^- - d_1^+=400,\\
+40-3x_A+d_2^- - d_2^+=8,\\
+50-4x_B+d_3^- - d_3^+=8,\\
+x_A,x_B\in \mathbb{Z}_{\ge 0},\\
+d_i^-,d_i^+\ge 0,\quad i=1,2,3.
+\end{cases}
+\]
+
+\subsection{调整优先顺序后的满意解}
+
+\subsubsection{第一层：A县响应时间优先达标}
+要使A县不超过$8$分钟，需要
+\[
+x_A\ge 11.
+\]
+这个目标可以完全满足，所以取
+\[
+d_2^+=0.
+\]
+
+\subsubsection{第二层：在A县已达标前提下，使B县响应时间达标}
+要使B县不超过$8$分钟，需要
+\[
+50-4x_B\le 8
+\quad \Longleftrightarrow \quad
+x_B\ge \frac{42}{4}=10.5.
+\]
+由于$x_B$是整数，所以必须有
+\[
+x_B\ge 11.
+\]
+这同样可以完全满足，所以第二层最优时
+\[
+d_3^+=0.
+\]
+
+\subsubsection{第三层：在前两层都达标前提下，尽量减少预算超支}
+前两层都达标时，必须满足
+\[
+x_A\ge 11,\qquad x_B\ge 11.
+\]
+为了让预算超支最小，自然应取最小可行整数：
+\[
+x_A=11,\qquad x_B=11.
+\]
+此时总费用为
+\[
+20(11+11)=440\text{ 万元},
+\]
+超出预算
+\[
+440-400=40\text{ 万元}.
+\]
+因此
+\[
+d_1^+=40.
+\]
+
+\subsubsection{调整优先顺序后的满意解结论}
+因此新的满意解为
+\[
+\boxed{x_A=11,\qquad x_B=11.}
+\]
+对应结果为：
+\[
+\text{总费用}=440\text{ 万元},
+\]
+\[
+\text{A县响应时间}=7\text{ 分钟},
+\]
+\[
+\text{B县响应时间}=6\text{ 分钟}.
+\]
+
+\begin{methodbox}[调整优先顺序后的满意解]
+\[
+\boxed{x_A=11,\qquad x_B=11}
+\]
+此时A、B两县响应时间都完全达标，但预算超支$40$万元。这正体现了“优先级调整后，系统宁可超预算，也要优先保证响应时间”的目标规划思想。
+\end{methodbox}
+
+\section{两题结果汇总}
+
+\begin{keybox}[最终答案汇总]
+\textbf{第1题（P128 第5.5题）目标规划模型：}
+\[
+\min Z=P_1d_1^- + P_2d_2^+ + P_3(d_3^-+d_3^+) + P_4d_4^-,
+\]
+\[
+\begin{cases}
+50x_1+100x_2+d_1^- - d_1^+=3500,\\
+x_1+x_2+d_2^- - d_2^+=90,\\
+2x_1-3x_2+d_3^- - d_3^+=0,\\
+x_1+d_4^- - d_4^+=80,\\
+0\le x_1\le 80,\ 0\le x_2\le 40,\ x_1,x_2\in\mathbb{Z}_{\ge 0}.
+\end{cases}
+\]
+若继续求一组满意解，可取
+\[
+\boxed{x_1=54,\qquad x_2=36.}
+\]
+
+\vspace{1em}
+\textbf{第2题（P128 第5.4题）原优先顺序：}
+\[
+\min Z=P_1d_1^+ + P_2d_2^+ + P_3d_3^+,
+\]
+满意解为
+\[
+\boxed{x_A=11,\qquad x_B=9.}
+\]
+
+\vspace{1em}
+\textbf{第2题调整优先顺序后：}
+\[
+\min Z'=P_1'd_2^+ + P_2'd_3^+ + P_3'd_1^+,
+\]
+满意解为
+\[
+\boxed{x_A=11,\qquad x_B=11.}
+\]
+\end{keybox}
+
+\begin{warnbox}[提交建议]
+这份文档已经按可提交作业的标准写成正式步骤版。若老师更偏好“只写教材标准模型，不额外做求解”，则第1题保留到“建立模型”即可；但从作业完整性看，保留本文中的“继续求满意解”部分会更稳妥。
+\end{warnbox}
+
+\end{document}
